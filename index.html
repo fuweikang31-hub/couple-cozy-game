@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>同居小窝大作战 · 情侣双人小游戏</title>
+  <style>
+    :root {
+      --bg: #fdf8f4;
+      --card: #ffffff;
+      --card-soft: #f7efe8;
+      --border: #eadcd0;
+      --text: #3a2b24;
+      --muted: #7d685c;
+      --primary: #e06d53;
+      --primary-fg: #ffffff;
+      --success: #3e9d68;
+      --error: #d64545;
+      --c1: #e06d53;
+      --c2: #f0a25e;
+      --c3: #6ba38c;
+      --c4: #6a8ec4;
+      --c5: #b878a8;
+      --c6: #d98290;
+      --shadow: 0 6px 20px rgba(74, 48, 34, 0.06);
+    }
+
+    body.night-mode {
+      --bg: #18141c;
+      --card: #231d29;
+      --card-soft: #2e2636;
+      --border: #3d3247;
+      --text: #f3eaf7;
+      --muted: #b3a4be;
+      --primary: #e5738c;
+      --primary-fg: #ffffff;
+      --success: #52b788;
+      --error: #ef6f6c;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+
+    body.spicy-mode {
+      --bg: #180d14;
+      --card: #26141f;
+      --card-soft: #351b2b;
+      --border: #522940;
+      --text: #fbeaf2;
+      --muted: #cb9fb6;
+      --primary: #f25579;
+      --primary-fg: #ffffff;
+      --success: #52b788;
+      --error: #ff6b6b;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background 0.35s ease, color 0.35s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .soft-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .pill-switch {
+      display: inline-flex;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .pill-switch button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-switch button.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .players-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .player-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      transition: all 0.2s;
+    }
+
+    .player-card.active-turn {
+      border-color: var(--primary);
+      background: var(--card-soft);
+    }
+
+    .turn-tag {
+      display: none;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .player-card.active-turn .turn-tag {
+      display: inline-block;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-top: 12px;
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      white-space: nowrap;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .board-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .board-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .tile {
+      position: relative;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 8px 4px;
+      min-height: 74px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      font-size: 12px;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    }
+
+    .tile-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      opacity: 0.85;
+    }
+
+    .tile.active-tile {
+      border-color: var(--primary);
+      background: var(--card-soft);
+      box-shadow: 0 2px 10px rgba(224, 109, 83, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .heat-bar-wrap {
+      width: 88px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .heat-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .hub {
+      grid-column: span 3;
+      grid-row: span 3;
+      border: 1.5px dashed var(--border);
+      background: var(--bg);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+    }
+
+    .dice-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 20px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .dice-face {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      border: 2px solid var(--primary);
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      user-select: none;
+    }
+
+    @keyframes spinDice {
+      0% {
+        transform: rotate(0deg) scale(1);
+      }
+
+      50% {
+        transform: rotate(180deg) scale(1.12);
+      }
+
+      100% {
+        transform: rotate(360deg) scale(1);
+      }
+    }
+
+    .spinning-dice {
+      animation: spinDice 0.4s linear infinite;
+    }
+
+    @keyframes pop {
+      0% {
+        opacity: 0;
+        transform: scale(0.95) translateY(6px);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .pop {
+      animation: pop 0.22s ease-out both;
+    }
+
+    .opts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .opts-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .players-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--primary);
+      background: var(--card-soft);
+    }
+
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--card-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: 300px;
+      height: 300px;
+      margin: 8px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -6px;
+      z-index: 5;
+      width: 0;
+      height: 0;
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-top: 18px solid var(--primary);
+    }
+
+    .wheel-center-btn {
+      position: absolute;
+      z-index: 4;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 4px solid var(--primary);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .coupons-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .wallet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 700px) {
+      .slots-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--primary);
+    }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .game-switcher {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .game-nav-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .game-nav-link {
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+
+    .game-nav-link:hover {
+      border-color: var(--primary);
+      color: var(--text);
+    }
+
+    .game-nav-link.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <nav class="game-switcher" aria-label="游戏切换">
+      <div class="game-nav-links">
+        <a class="game-nav-link active" href="./index.html">🏠 同居小窝大作战</a>
+        <a class="game-nav-link" href="./tipsy.html">🍸 酒桌破冰到暧昧 · 真心话大冒险</a>
+      </div>
+      <span style="font-size:12px;color:var(--muted);">双场景互动合集 · 手机/电脑打开即玩</span>
+    </nav>
+    <!-- HEADER -->
+    <header class="card">
+      <div class="row">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div
+            style="width:40px;height:40px;border-radius:12px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;">
+            🏠</div>
+          <div>
+            <div style="font-size:17px;font-weight:700;">同居小窝大作战</div>
+            <div style="font-size:12px;color:var(--muted);">适合情侣沙发同屏玩 · 有爱也有日常小赌注</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="pill-switch">
+            <button id="vibe-daily" onclick="setVibe('daily')">🌤️ 慵懒日常</button>
+            <button id="vibe-night" onclick="setVibe('night')">🌙 深夜微醺</button>
+            <button id="vibe-spicy" onclick="setVibe('spicy')">🔥 私密升温</button>
+          </div>
+          <button id="sound-btn" class="btn" onclick="toggleSound()">🔊 音效开</button>
+          <button class="btn" onclick="openHelpModal()">📖 玩法</button>
+          <button class="btn" onclick="openSettingsModal()">✏️ 改昵称</button>
+        </div>
+      </div>
+
+      <div class="players-grid">
+        <div id="p1-card" class="player-card">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <span id="p1-avatar" style="font-size:24px;">🐱</span>
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span id="p1-name" style="font-weight:700;font-size:14px;">小橘</span>
+                <span class="turn-tag">当前回合</span>
+              </div>
+              <div style="font-size:12px;color:var(--muted);">可用券 <span id="p1-coupons">0</span> 张</div>
+            </div>
+          </div>
+          <div id="p1-score" style="font-size:18px;font-weight:800;color:var(--primary);">5 ❤️</div>
+        </div>
+
+        <div id="p2-card" class="player-card">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <span id="p2-avatar" style="font-size:24px;">🐻</span>
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span id="p2-name" style="font-weight:700;font-size:14px;">小熊</span>
+                <span class="turn-tag">当前回合</span>
+              </div>
+              <div style="font-size:12px;color:var(--muted);">可用券 <span id="p2-coupons">0</span> 张</div>
+            </div>
+          </div>
+          <div id="p2-score" style="font-size:18px;font-weight:800;color:var(--primary);">5 ❤️</div>
+        </div>
+      </div>
+
+      <nav class="tabs">
+        <button data-tab="board" class="tab-btn" onclick="switchTab('board')">🎲 客厅大富翁</button>
+        <button data-tab="cards" class="tab-btn" onclick="switchTab('cards')">🃏 升温抽卡与剧本</button>
+        <button data-tab="sync" class="tab-btn" onclick="switchTab('sync')">💞 灵魂默契盲选</button>
+        <button data-tab="wheel" class="tab-btn" onclick="switchTab('wheel')">🎯 家务与决策转盘</button>
+        <button data-tab="coupons" class="tab-btn" onclick="switchTab('coupons')">🎟️ 爱意兑换券</button>
+      </nav>
+    </header>
+
+    <!-- BOARD -->
+    <section id="tab-board" class="tab-panel board-layout">
+      <div class="card">
+        <div id="board-grid" class="board-grid"></div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="row" style="padding-bottom:10px;border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-size:12px;color:var(--muted);">当前行动</div>
+            <div id="board-current-player" style="font-size:15px;font-weight:700;">🐱 小橘 的回合</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px;color:var(--muted);">当前位置</div>
+            <div id="board-current-tile" style="font-size:12px;font-weight:600;">🚪 玄关起点</div>
+          </div>
+        </div>
+
+        <div id="board-dice-area" class="dice-box">
+          <div id="dice-visual" class="dice-face">🎲</div>
+          <button id="roll-btn" class="btn btn-primary" style="padding:10px 24px;font-size:14px;"
+            onclick="rollDice()">掷骰子出发</button>
+          <div style="font-size:12px;color:var(--muted);text-align:center;">每次经过「玄关起点」领取 +2 ❤️ 回家奖励</div>
+        </div>
+
+        <div id="board-event-card" class="hidden soft-box pop"
+          style="padding:14px;display:flex;flex-direction:column;gap:10px;">
+          <div class="row">
+            <span id="event-badge"
+              style="font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--card-soft);">甜蜜互动</span>
+            <span id="event-reward" style="font-size:12px;font-weight:700;color:var(--primary);">+2 ❤️</span>
+          </div>
+          <div id="event-location" style="font-size:12px;color:var(--muted);"></div>
+          <div id="event-text" style="font-size:15px;font-weight:500;line-height:1.6;"></div>
+          <div id="event-timer-box" class="hidden row"
+            style="padding:8px 12px;border-radius:10px;background:var(--card-soft);border:1px solid var(--border);">
+            <span id="event-timer-display" style="font-size:12px;font-weight:700;color:var(--primary);">⏱️ 准备就绪</span>
+            <button id="event-timer-btn" class="btn btn-primary" style="padding:5px 12px;font-size:12px;"
+              onclick="toggleEventTimer()">开始计时</button>
+          </div>
+          <div id="event-actions" style="display:flex;gap:8px;flex-wrap:wrap;padding-top:4px;"></div>
+        </div>
+
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">客厅实况记录</div>
+          <div id="board-log"
+            style="font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px;max-height:110px;overflow-y:auto;">
+            <div>🏡 新的一局开始啦！快掷骰子吧。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CARDS & SCENARIO SLOTS -->
+    <section id="tab-cards" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="row" style="padding-bottom:10px;border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-size:16px;font-weight:700;">🎰 今晚私密剧本老虎机</div>
+            <div style="font-size:12px;color:var(--muted);">随机组合地点、穿搭状态与亲密指令，点 🔒 可锁定喜欢的项单独重摇其余</div>
+          </div>
+          <button class="btn btn-primary" onclick="spinScenario()">🎲 摇出今晚剧本</button>
+        </div>
+        <div class="slots-grid">
+          <div class="soft-box" style="padding:12px;display:flex;flex-direction:column;gap:8px;">
+            <div class="row" style="font-size:12px;color:var(--muted);">
+              <span>📍 私密地点</span>
+              <button id="lock-slot-0" class="btn" style="padding:2px 8px;font-size:12px;"
+                onclick="toggleSlotLock(0)">🔓 未锁</button>
+            </div>
+            <div id="slot-val-0"
+              style="font-size:14px;font-weight:700;min-height:38px;display:flex;align-items:center;">卧室大床（只开一盏床头暖灯）
+            </div>
+          </div>
+          <div class="soft-box" style="padding:12px;display:flex;flex-direction:column;gap:8px;">
+            <div class="row" style="font-size:12px;color:var(--muted);">
+              <span>👗 状态与氛围</span>
+              <button id="lock-slot-1" class="btn" style="padding:2px 8px;font-size:12px;"
+                onclick="toggleSlotLock(1)">🔓 未锁</button>
+            </div>
+            <div id="slot-val-1"
+              style="font-size:14px;font-weight:700;min-height:38px;display:flex;align-items:center;">刚洗完澡只裹着浴巾还带着水汽
+            </div>
+          </div>
+          <div class="soft-box" style="padding:12px;display:flex;flex-direction:column;gap:8px;">
+            <div class="row" style="font-size:12px;color:var(--muted);">
+              <span>🔥 核心指令</span>
+              <button id="lock-slot-2" class="btn" style="padding:2px 8px;font-size:12px;"
+                onclick="toggleSlotLock(2)">🔓 未锁</button>
+            </div>
+            <div id="slot-val-2"
+              style="font-size:14px;font-weight:700;min-height:38px;display:flex;align-items:center;">先做 2 分钟全身慢推拿再深吻
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <span id="scenario-note" style="font-size:12px;color:var(--muted);">把家变成只属于你们两人的私密片场 ✨</span>
+          <button class="btn" onclick="acceptScenario()">✅ 就按这个剧本玩 (双方各 +2 ❤️)</button>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="row" style="padding-bottom:10px;border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-size:16px;font-weight:700;">🃏 梯度升温抽卡机（真心话 · 大冒险）</div>
+            <div style="font-size:12px;color:var(--muted);">从暧昧破冰到炽热失控，每抽 4 张可自动升温，轮流接招</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="card-turn-btn" class="btn" onclick="switchCardTurn()" title="点击切换执行方">🎯 本轮：🐱 小橘</button>
+            <button id="manage-cards-btn" class="btn" onclick="openManageCustomCardsModal()">📚 自定牌库</button>
+            <button class="btn" onclick="openCustomCardModal()">+ 自定义卡牌</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="pill-switch">
+            <button id="heat-1" onclick="setHeatLevel(1)">Lv.1 暧昧破冰</button>
+            <button id="heat-2" onclick="setHeatLevel(2)">Lv.2 感官挑逗</button>
+            <button id="heat-3" onclick="setHeatLevel(3)">Lv.3 炽热失控</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="heat-bar-wrap" title="每完成 4 张自动升温">
+              <div id="heat-bar-fill" class="heat-bar-fill" style="width:0%;"></div>
+            </div>
+            <span id="card-progress" style="font-size:12px;color:var(--muted);">本轮已升温 0 张</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" style="flex:1;min-width:110px;padding:10px;" onclick="drawCoupleCard('truth')">💬
+            抽真心话</button>
+          <button class="btn btn-primary" style="flex:1;min-width:110px;padding:10px;"
+            onclick="drawCoupleCard('dare')">🔥 抽大冒险</button>
+          <button class="btn" style="flex:1;min-width:110px;padding:10px;" onclick="drawCoupleCard('any')">🎲
+            随机盲抽</button>
+        </div>
+        <div id="card-stage" class="soft-box" style="padding:18px;">
+          <div style="text-align:center;padding:18px 0;font-size:13px;color:var(--muted);">选好热度等级，点击上方「抽真心话」或「抽大冒险」发牌 💋
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SYNC -->
+    <section id="tab-sync" class="tab-panel hidden card" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="row" style="padding-bottom:10px;border-bottom:1px solid var(--border);">
+        <div>
+          <div style="font-size:16px;font-weight:700;">💞 灵魂默契盲选</div>
+          <div style="font-size:12px;color:var(--muted);">一方秘密选择后把屏幕递给另一方，默契一致双方各 +2 ❤️！</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="sync-stats" style="font-size:12px;color:var(--muted);">默契率 0/0</span>
+          <button class="btn" onclick="openCustomQuestionModal()">+ 自定义题目</button>
+          <button class="btn btn-primary" onclick="nextSyncQuestion()">换一题</button>
+        </div>
+      </div>
+      <div id="sync-stage"></div>
+    </section>
+
+    <!-- WHEEL -->
+    <section id="tab-wheel" class="tab-panel hidden board-layout">
+      <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+        <div class="row" style="width:100%;">
+          <div style="font-size:16px;font-weight:700;">🎯 家务与日常决策转盘</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn" style="border-color:var(--primary);color:var(--primary);"
+              onclick="loadWheelPreset('spicy')">🔥 私密挑战</button>
+            <button class="btn" onclick="loadWheelPreset('kiss')">💋 亲吻部位</button>
+            <button class="btn" onclick="loadWheelPreset('scene')">🛏️ 场景主导</button>
+            <button class="btn" onclick="loadWheelPreset('chores')">🧹 谁做家务</button>
+            <button class="btn" onclick="loadWheelPreset('food')">🍜 今晚吃啥</button>
+            <button class="btn" onclick="loadWheelPreset('treat')">🌙 睡前福利</button>
+            <button class="btn" onclick="loadWheelPreset('weekend')">🛋️ 周末宅家</button>
+          </div>
+        </div>
+        <div class="wheel-wrap">
+          <div class="wheel-pointer"></div>
+          <svg id="wheel-svg" viewBox="0 0 320 320"
+            style="width:100%;height:100%;transition:transform 3.8s cubic-bezier(0.15, 0.88, 0.22, 1);"></svg>
+          <button class="wheel-center-btn" onclick="spinWheel()">开转!</button>
+        </div>
+        <div class="soft-box" style="width:100%;padding:12px;text-align:center;">
+          <span id="wheel-result" style="font-size:14px;font-weight:600;display:block;">点击中心「开转!」，把纠结交给命运 ✨</span>
+          <div id="wheel-reward-actions" class="hidden"
+            style="margin-top:8px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;"></div>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="row">
+          <span style="font-size:14px;font-weight:700;">自定义转盘选项</span>
+          <span id="wheel-count" style="font-size:12px;color:var(--muted);">6 项</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <input id="new-slice-input" class="input" maxlength="16" placeholder="比如：去楼下拿快递"
+            onkeydown="if(event.key==='Enter') addWheelSlice()" />
+          <button class="btn btn-primary" style="flex-shrink:0;" onclick="addWheelSlice()">添加</button>
+        </div>
+        <div id="wheel-items-list" style="display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;">
+        </div>
+      </div>
+    </section>
+
+    <!-- COUPONS -->
+    <section id="tab-coupons" class="tab-panel hidden card" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="row" style="padding-bottom:10px;border-bottom:1px solid var(--border);">
+        <div>
+          <div style="font-size:16px;font-weight:700;">🎟️ 同居爱意兑换券</div>
+          <div style="font-size:12px;color:var(--muted);">游戏赚取 ❤️ 兑换生活特权，自动保存在当前浏览器</div>
+        </div>
+        <button class="btn btn-primary" onclick="openCustomCouponModal()">+ 新建兑换券</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;">
+        <span style="color:var(--muted);">当前兑换者：</span>
+        <button id="buyer-p1" class="btn" onclick="setCouponBuyer(0)"></button>
+        <button id="buyer-p2" class="btn" onclick="setCouponBuyer(1)"></button>
+      </div>
+      <div id="coupon-shop-grid" class="coupons-grid"></div>
+      <div style="padding-top:12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:10px;">
+        <div class="row">
+          <span style="font-size:14px;font-weight:700;">🎒 我们的已兑换卡包</span>
+          <span id="wallet-count" style="font-size:12px;color:var(--muted);">0 张</span>
+        </div>
+        <div id="wallet-list" class="wallet-grid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal-backdrop" class="modal-bg hidden">
+    <div class="modal pop">
+      <div class="row">
+        <span id="modal-title" style="font-size:15px;font-weight:700;">设置</span>
+        <button class="btn" style="padding:4px 10px;" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+  </div>
+
+  <script>
+    let soundEnabled = true;
+    let audioCtx = null;
+    function playTone(freq, duration = 0.08, type = 'sine', vol = 0.08) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) { }
+    }
+    function playMatchChime() {
+      playTone(523.25, 0.1, 'triangle', 0.1);
+      setTimeout(() => playTone(659.25, 0.1, 'triangle', 0.1), 90);
+      setTimeout(() => playTone(783.99, 0.22, 'triangle', 0.12), 180);
+    }
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-btn').textContent = soundEnabled ? '🔊 音效开' : '🔇 已静音';
+      if (soundEnabled) playTone(580, 0.06);
+    }
+
+    const STORAGE_KEY = 'cozy_couple_home_game_standalone_v1';
+    const DEFAULT_COUPONS = [
+      { id: 'c1', icon: '🧽', title: '一次洗碗豁免券', desc: '吃完饭直接瘫沙发，碗交给对方！', cost: 4 },
+      { id: 'c2', icon: '💆', title: '20分钟肩颈按摩券', desc: '持券人可随时召唤专属按摩师', cost: 5 },
+      { id: 'c3', icon: '🥐', title: '周末赖床买早餐券', desc: '谁先起谁去楼下买热乎乎的早点', cost: 6 },
+      { id: 'c4', icon: '🎬', title: '今晚绝对选片权', desc: '看电影/综艺不许抢遥控器！', cost: 3 },
+      { id: 'c5', icon: '🧋', title: '奶茶跑腿/点单券', desc: '下楼拿外卖或点一杯想喝的奶茶', cost: 4 },
+      { id: 'c6', icon: '🫂', title: '无条件贴贴充电3分钟', desc: '无论在忙啥，先抱紧充电再说', cost: 2 },
+      { id: 'c7', icon: '🏳️', title: '冷战先递台阶卡', desc: '闹别扭时出示，立刻给一个抱抱和好', cost: 5 },
+      { id: 'c8', icon: '👨‍🍳', title: '指定拿手菜点餐券', desc: '点一道菜，由另一半亲自下厨安排', cost: 7 },
+      { id: 'c9', icon: '💋', title: '1分钟深情热吻券', desc: '随时叫停一切，立刻兑现一次专注热吻', cost: 3 },
+      { id: 'c10', icon: '🕯️', title: '蒙眼感官探索券', desc: '戴上眼罩，由持券人主导 10 分钟全身感官体验', cost: 6 },
+      { id: 'c11', icon: '🛁', title: '鸳鸯共浴按摩券', desc: '一起冲澡或泡澡，并享受对方的沐浴露涂抹按摩', cost: 6 },
+      { id: 'c12', icon: '👑', title: '今晚绝对听话支配券', desc: '今晚的节奏、穿搭和要求，对方必须配合不许拒绝', cost: 8 },
+      { id: 'c13', icon: '🍷', title: '微醺特调嘴渡券', desc: '调一杯酒或热饮，用最亲密的方式一口口喂给对方', cost: 3 },
+      { id: 'c14', icon: '📸', title: '私房纪念拍立得券', desc: '拍一张只存在两人私密相册里的专属心动合照', cost: 5 },
+      { id: 'c15', icon: '⏰', title: '早安贴贴唤醒券', desc: '明早用连续的亲吻和抱抱把对方温柔叫醒', cost: 4 },
+      { id: 'c16', icon: '🎭', title: '限定主题夜剧本券', desc: '提前约定一个专属角色/主题夜，全程配合入戏', cost: 9 }
+    ];
+    const DEFAULT_STATE = {
+      vibe: 'spicy',
+      activeTab: 'board',
+      players: [
+        { name: '小橘', avatar: '🐱', score: 5, pos: 0 },
+        { name: '小熊', avatar: '🐻', score: 5, pos: 0 }
+      ],
+      boardTurn: 0,
+      cardTurn: 0,
+      heatLevel: 2,
+      cardsDrawn: 0,
+      customCards: [],
+      syncStats: { total: 0, matched: 0 },
+      customQuestions: [],
+      coupons: DEFAULT_COUPONS,
+      wallet: [],
+      couponBuyer: 0,
+      wheelSlices: ['法式热吻 20 秒', '轻吻耳后与锁骨', '蒙眼被亲任意部位', '脱掉一件指定衣物', '贴身揉腰背 45 秒', '今晚由对方主导']
+    };
+    let state = (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        const savedCoupons = parsed.coupons?.length ? parsed.coupons : [];
+        const existingIds = new Set(savedCoupons.map(c => c.id));
+        const mergedCoupons = [...savedCoupons, ...DEFAULT_COUPONS.filter(c => !existingIds.has(c.id))];
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          players: parsed.players?.length === 2 ? parsed.players : structuredClone(DEFAULT_STATE.players),
+          coupons: mergedCoupons.length ? mergedCoupons : structuredClone(DEFAULT_COUPONS)
+        };
+      } catch { return structuredClone(DEFAULT_STATE); }
+    })();
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { } }
+
+    const BOARD_TILES = [
+      { id: 0, icon: '🚪', name: '玄关起点', type: 'start' },
+      { id: 1, icon: '🛋️', name: '客厅沙发', type: 'sweet' },
+      { id: 2, icon: '🍿', name: '零食抽屉', type: 'chore' },
+      { id: 3, icon: '🍳', name: '厨房灶台', type: 'talk' },
+      { id: 4, icon: '📦', name: '快递角', type: 'lucky' },
+      { id: 5, icon: '🌿', name: '阳台吹风', type: 'sweet' },
+      { id: 6, icon: '📺', name: '投影幕布', type: 'talk' },
+      { id: 7, icon: '🎲', name: '命运盲盒', type: 'trick' },
+      { id: 8, icon: '🛁', name: '浴室镜前', type: 'sweet' },
+      { id: 9, icon: '🛏️', name: '柔软被窝', type: 'talk' },
+      { id: 10, icon: '🧦', name: '袜子黑洞', type: 'chore' },
+      { id: 11, icon: '☕', name: '客厅茶几', type: 'lucky' },
+      { id: 12, icon: '🎧', name: '双人书桌', type: 'sweet' },
+      { id: 13, icon: '🌙', name: '窗边小灯', type: 'talk' },
+      { id: 14, icon: '🧊', name: '深夜冰箱', type: 'chore' },
+      { id: 15, icon: '🎁', name: '惊喜抽屉', type: 'trick' }
+    ];
+    const PERIMETER_COORDS = [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [1, 4], [2, 4], [3, 4], [4, 4], [4, 3], [4, 2], [4, 1], [4, 0], [3, 0], [2, 0], [1, 0]];
+    const EVENT_DECK = {
+      daily: {
+        sweet: [
+          '夸夸对方今天一个没注意到的生活小细节，然后给对方一个 10 秒钟的大抱抱！',
+          '学对方平时在家里撒娇或叹气最常见的语气说一句话，对方笑了就算成功！',
+          '帮对方捏捏肩膀或揉揉手心 30 秒，过程中必须保持微笑对视。',
+          '用 3 个词形容“和对方住在同一个屋檐下”的感觉，说完碰个拳或亲一下脸颊。',
+          '现在牵住对方的手放在心口感受 10 秒钟，说说这周最感谢对方的一件小事。'
+        ],
+        chore: [
+          '🏡 同居补给站：现在起身去倒两杯温水或拿点小零食回来分着吃！',
+          '🧹 整理小任务：环顾客厅，各自快速收拾好眼前 1 件乱放的小物件。',
+          '📱 互相给对方拍一张此时此刻在家的“最真实松弛感”照片（留作纪念）。',
+          '🧦 袜子审判庭：坦白你最近有没有把换下来的袜子/衣服顺手乱塞？有的话自觉去归位！',
+          '🎶 DJ 时刻：轮流由你点一首很适合此刻在家循环的背景歌放出来。'
+        ],
+        talk: [
+          '💬 搬到一起住后，有没有哪个普通瞬间让你突然觉得“幸好是和你”？',
+          '💬 对方在家里有没有一个你以前没想到、但现在其实觉得很可爱的生活习惯？',
+          '💬 如果这周日一整天都下大雨不能出门，你最想在家里一起怎么度过？',
+          '💬 家里如果允许再添置一件提升幸福感的小家电或摆件，你最想买什么？',
+          '💬 对方做的哪道菜、或者点的哪次外卖，至今让你念忘？'
+        ]
+      },
+      night: {
+        sweet: [
+          '🌙 深夜对视挑战：面对面坐近一点，盯住对方眼睛 15 秒不许说话不许笑，先破功的给对方一个吻！',
+          '🌙 耳语时间：凑到对方耳边，用只有两个人听得到的音量说一句现在最想对 TA 说的话。',
+          '🌙 靠在对方怀里或肩膀上安静待 20 秒，什么都不刷，只听呼吸声。',
+          '🌙 用手背轻轻碰一下对方的脸颊，夸一个 TA 今天让你心动的地方。',
+          '🌙 模拟刚约会完送对方回家的告别方式，重新道一次晚安（升级版）。'
+        ],
+        chore: [
+          '🌙 睡前关灯检查员：你来决定今晚家里的氛围灯、香薰或音乐怎么调！',
+          '🌙 晚安热饮局：如果现在只能煮一碗热汤面或冲一杯热饮，两个人必须合喝同一份！',
+          '🌙 今晚手机充电区约定：接下来的 30 分钟，两个人都把手机反扣放在茶几上。',
+          '🌙 给对方的睡衣/家居服打个分，并说说你最喜欢 TA 穿家里哪一套衣服。',
+          '🌙 起身帮对方把今晚睡前需要的水杯或枕头提前摆好。'
+        ],
+        talk: [
+          '🕯️ 枕边真心话：最近压力最大的时候，我做哪件小事最能让你瞬间放松下来？',
+          '🕯️ 亲密小坦白：我们亲密相处时，你最喜欢我的哪一个小动作或触碰？',
+          '🕯️ 如果今晚可以完全满足你一个不过分的小任性要求，你最想让我做什么？',
+          '🕯️ 想象一下 5 年后我们的家，客厅里最想保留现在的哪一样东西或哪一种习惯？',
+          '🕯️ 坦白一件你以前有点不好意思直接开口、但其实很希望我主动为你做的事。'
+        ]
+      },
+      spicy: {
+        sweet: [
+          '💋 法式热吻挑战：深情接吻至少 20 秒，双手必须捧住对方的脸或紧扣腰间，中间不许分开呼吸。',
+          '🔥 敏感点探索：用嘴唇轻轻吻过对方的耳垂、耳后和颈侧 30 秒，对方不许躲也不许出声，忍住不喘算赢。',
+          '🫣 蒙眼触碰猜猜看：对方闭上眼睛，你用指尖、鼻尖或嘴唇轻触 TA 身体上的 3 个部位，让 TA 猜你在哪里停顿最久（30 秒）。',
+          '🛋️ 跨坐贴近对视：面对面贴近（或跨坐）抱在一起，额头抵着额头对视 20 秒，然后由主动方决定接下来怎么亲。',
+          '🧊 冰火感官戏法：含一口温水或用冰凉的饮料罐贴一下指尖/唇角，再轻轻触碰对方锁骨或腰侧 15 秒。',
+          '👕 亲手卸防：由你亲手帮对方脱掉一件身上的外衣、袜子或饰品，过程中只能用一只手（或用嘴角轻咬衣领配合）。',
+          '🌬️ 耳边湿热私语：紧贴对方耳朵，用气声说出今天你最想对 TA 做的一件亲密的事，越具体越好。',
+          '💆 私密推拿：让对方趴下或靠着，撩起衣角，专心揉捏按压 TA 的后腰、肩背与大腿内侧 45 秒。',
+          '💋 印记挑战：在对方锁骨、肩头或腰侧选一个隐蔽位置，轻轻留下一个只有你们俩知道的吻痕或咬痕。',
+          '🫶 十指紧扣支配：把对方的双手举过头顶十指紧扣按住 20 秒，期间任由你亲吻 TA 的脸颊、嘴唇或脖子。',
+          '🔥 呼吸同步贴贴：两人几乎不留缝隙地紧贴拥抱站着或躺着，闭眼感受彼此的心跳与呼吸 30 秒。',
+          '👅 味觉猜测：闭上眼睛张开嘴，另一半喂你一小口酸甜饮料/水果或用唇轻碰，猜出是什么后再回吻一口。'
+        ],
+        chore: [
+          '🚪 门锁仪式感：现在去把大门和卧室门反锁、拉上客厅窗帘，接下来两个人的声音不用再克制。',
+          '🛁 鸳鸯浴预约：现在一起去浴室挑好今晚要用的沐浴露或香薰，或者直接进去冲个 3 分钟“预热澡”。',
+          '👗 居家穿搭指定权：去衣柜帮对方挑一件你最心动的睡衣、内搭，或只穿你的宽大衬衫，现在换上（或今晚必须穿）。',
+          '📱 彻底失联 1 小时：两人把手机调成静音放远，接下来的时间只专注在彼此的呼吸、心跳和体温上。',
+          '🍷 唇渡微醺：各自倒一小杯酒或饮料，一个人含一小口用嘴喂给对方，或者碰杯后先吻掉对方唇角的水渍。',
+          '🛏️ 转移战场：如果现在还在客厅，由本回合玩家把另一半抱起来、背起来或牵进卧室继续下一回合！',
+          '🕯️ 氛围灯开关：立刻关掉刺眼的主灯，只留一盏暖色床头灯或落地灯，换上一首节奏缓慢暧昧的歌。',
+          '🧴 身体乳护理官：拿来身体乳或护手霜，帮对方仔仔细细涂抹手臂、肩膀或小腿，动作必须慢且带着轻抚。'
+        ],
+        talk: [
+          '🔥 欲望实话实说：我们在一起后，哪一次亲密接触让你至今想起来还是会瞬间心跳加速？具体喜欢哪个动作？',
+          '🤫 身体敏感密码：诚实说出你身上最敏感、最希望我多花时间亲吻或抚摸的一个部位（不许敷衍说“都喜欢”）。',
+          '🎭 幻想小剧场：有没有一个你平时不好意思开口、但其实很想和我在家里尝试的场景、姿势或角色扮演？',
+          '👀 视觉心动瞬间：在家里我穿什么衣服、或者什么都没穿只做某件日常小事的时候，最让你把持不住？',
+          '💬 支配还是顺从：亲热的时候，你更喜欢我温柔缓慢地一点点试探，还是强势一点直接把你按住掌控节奏？',
+          '🌙 声音与反应：亲密互动时我发出什么声音、或者在耳边叫你什么/说什么样的话，会最让你瞬间上头？',
+          '💋 今晚愿望单：如果今晚可以直接满足你一个私密的小要求，不许客气，你现在最想让我对你做什么？',
+          '🫧 晨间还是深夜：比起晚上关灯后的缠绵，你对“早上迷迷糊糊被亲醒后的温存”有没有偷偷期待过？'
+        ]
+      }
+    };
+    const SCENARIO_SLOTS = [
+      ['卧室大床（只开一盏床头暖灯）', '客厅沙发（拉上窗帘配投影背景音）', '热气腾腾的浴室淋浴间', '厨房流理台 / 餐桌边缘', '窗边落地窗旁（半遮掩夜景）', '铺了厚地毯的卧室地板 / 懒人沙发'],
+      ['刚洗完澡只裹着浴巾还带着水汽', '只穿对方宽大的白衬衫/T恤', '戴上丝带或眼罩，放弃视觉', '喝了一小口微醺酒，脸颊微热', '换上另一半指定的贴身家居服', '关掉所有大灯，全程昏暗氛围'],
+      ['先做 2 分钟全身慢推拿再深吻', '由赢家（或左方）全权发号施令 15 分钟', '蒙眼由对方亲吻探索 3 个不同部位', '嘴渡一小口饮品后直接法式热吻 30 秒', '贴近耳边说出最羞耻愿望并立刻兑现', '不急着推进，光做 5 分钟前戏与对视挑逗']
+    ];
+    const CARD_DECK = {
+      1: {
+        truth: [
+          '诚实说：今天在家里哪一个瞬间，你偷偷瞄了我一眼并且觉得我很可爱或很撩？',
+          '我们第一次亲密接触（或接吻）时，你当时脑子里真实的想法是什么？',
+          '你最喜欢我在家里穿哪件衣服，以及最想看我脱掉哪一件？',
+          '有没有哪次我无意间的触碰（比如擦肩、摸头、碰腰），让你心跳漏了一拍？',
+          '如果今晚可以交换身体体验 10 分钟，你最想先感受对方身体的哪一部分？',
+          '平时亲密前，你通常用什么小信号暗示我“今晚想要贴贴/想要更多”？',
+          '我们身上你最喜欢、平时最想多看几眼或摸一摸的部位是哪里？',
+          '坦白说：在家里的时候，我做什么小动作会让你突然觉得我“很诱人”？'
+        ],
+        dare: [
+          '面对面坐近，双手十指紧扣盯着对方眼睛 20 秒，谁先笑场谁主动亲对方 3 下。',
+          '从背后抱住对方，把下巴搭在 TA 肩窝里轻轻磨蹭并亲一口颈侧（15 秒）。',
+          '牵起对方的手，沿着手心、手腕内侧一直亲吻到小臂（20 秒）。',
+          '用鼻子轻轻蹭对方的鼻尖和脸颊 10 秒，然后贴着嘴唇停 3 秒再吻下去。',
+          '帮对方整理头发或衣领时，顺势把 TA 拉进怀里抱紧呼吸 20 秒。',
+          '对着对方的耳朵吹一口气，然后小声说一句平时不好意思说的情话。',
+          '闭上眼，让对方用手指在你脸颊和唇周轻轻描绘轮廓（15 秒），最后轻吻收尾。',
+          '从现在起 20 秒内由你贴在对方颈窝深呼吸，让对方感受你的体温与心跳。'
+        ]
+      },
+      2: {
+        truth: [
+          '说出你身上最怕痒、或者一被吻就会瞬间腿软发麻的一个部位。',
+          '亲热的时候，你更喜欢我用手掌用力握住你的腰/臀，还是轻柔地滑动抚摸？',
+          '有没有哪次在家里做完日常家务或刚洗完澡，你其实特别希望我直接把你抱进房间？',
+          '如果要在家里拍一张“仅限两人相册保存”的性感照片，你最想拍什么角度或穿搭？',
+          '诚实坦白：你最喜欢哪种吻？轻啄试探、湿热缠绵的法式深吻，还是带着轻咬的掠夺感？',
+          '我们之前哪一次亲密体验让你回味最久？当时哪个细节最戳中你？',
+          '说说你在床上最希望我多做一点、但一直没好意思主动开口提的小细节？',
+          '当我吻到你哪个部位时，你最容易呼吸乱掉、忍不住抱紧我？'
+        ],
+        dare: [
+          '闭上眼睛，让对方在 30 秒内用嘴唇和指尖自由探索你锁骨以上的任意位置，不许睁眼。',
+          '法式深吻 25 秒，过程中必须有一只手伸进对方衣摆贴着皮肤轻抚腰背。',
+          '让对方靠在沙发或床头，你跨坐在 TA 腿上（或俯身撑在上方）贴近鼻尖挑逗 20 秒。',
+          '用温热的嘴唇含住或轻咬对方耳垂 15 秒，再用气声在耳边叫 TA 宝贝/名字。',
+          '去拿一小块冰块或刚从冰箱拿出来的冷饮，贴一下自己唇角后再轻吻对方锁骨（15 秒）。',
+          '单手解开或脱掉对方身上的一件衣物（外衣/睡裤/内搭由执行者选），动作必须慢。',
+          '让对方背对你站着或坐着，从脖子一路向下隔着或贴着皮肤吻到肩胛骨（25 秒）。',
+          '把对方的手放在你最想被触碰的位置保持 20 秒，并轻声告诉 TA 怎么动最舒服。'
+        ]
+      },
+      3: {
+        truth: [
+          '别藏了：你脑海里最常出现、或者最想和我解锁但还没实现的一个大胆场景或姿势是什么？',
+          '如果今晚由你完全掌控，你会怎么安排接下来 1 小时的前戏、节奏和收尾？',
+          '亲密到最投入的时候，我做出什么反应或说出什么话会让你彻底失去理智？',
+          '家里除了床以外，你内心最想“攻陷”的第二个私密角落是哪里？（浴室/沙发/厨房/窗边）',
+          '在床笫之间，你更享受“把对方欺负到求饶”，还是“被对方按住掌控到无力反抗”？',
+          '如果现在允许你对我提一个今晚必须无条件满足的私密要求，你会提什么？',
+          '如果可以设计一次“完全不按常理出牌”的周末疯狂夜，你会加什么服装或道具？',
+          '老实交代，刚才玩到这里时你心里闪过的第一个念头是什么？'
+        ],
+        dare: [
+          '现在去把客厅或卧室灯调到最暗，戴上眼罩（或闭眼），接下来 45 秒完全交由对方支配与亲吻。',
+          '在对方锁骨下方、腰窝或大腿内侧选一个隐蔽处，用嘴唇和牙齿留下一个专属印记。',
+          '抱起/拉起对方直接转移到卧室床上（或沙发最深处），做一次 40 秒不间断的热吻与贴身爱抚。',
+          '找一条丝带、领带或睡衣腰带，轻轻绑住对方双手手腕 30 秒，期间任由你亲吻和挑逗。',
+          '立刻去浴室打湿温热毛巾或拿精油/身体乳，帮对方褪去上衣做 60 秒专注的背部与腰臀推拿。',
+          '用嘴渡给对方一小口水/酒，在唇齿交融间完成至少 30 秒的深度亲吻，不许漏出来。',
+          '接下来 30 秒全程蒙眼，只靠嘴唇在对方脸上和脖子上找路，完成一次慢节奏深吻。',
+          '贴在对方耳边用气声发出一个只有你们能懂的“今晚暗号”，并立刻索取一个 25 秒长吻。'
+        ]
+      }
+    };
+    const SYNC_QUESTIONS = [
+      { vibe: 'daily', q: '冰箱里只剩最后一瓶最爱的饮料，谁先看到会怎么处理？', opts: ['直接喝掉并假装无事发生', '留给对方或发消息问一声', '一人一半倒两个杯子', '藏到菜篮子下面'] },
+      { vibe: 'daily', q: '周末早上两个人一起醒来，谁通常会先磨蹭着不想起床？', opts: ['肯定是左边的 TA', '肯定是右边的 TA', '谁都起不来，一起赖床到中午', '看谁先饿到不行'] },
+      { vibe: 'daily', q: '如果今晚突然决定点夜宵，下列哪个最容易一拍即合？', opts: ['香辣烧烤 / 炸串', '热乎乎的汤粉 / 馄饨', '炸鸡配快乐水', '甜品 / 奶茶小吃'] },
+      { vibe: 'daily', q: '家里最经常发生“明明刚放这儿怎么又找不到了”的东西是？', opts: ['手机或充电线', '遥控器 / 耳机', '发圈 / 钥匙 / 小剪刀', '另一只袜子'] },
+      { vibe: 'daily', q: '两个人在家看剧意见不合时，通常最后听谁的？', opts: ['撒娇最厉害的那个', '刚做完家务功劳最大的', '猜拳或抛硬币', '各看各的但还贴在一起'] },
+      { vibe: 'daily', q: '洗完澡发现忘记拿浴巾/换洗衣服时，呼救后对方通常什么反应？', opts: ['秒速火速送到门缝', '先调侃两句再递进来', '递错一件完全不能穿的来逗你', '自己也被另一件事绊住忘了'] },
+      { vibe: 'daily', q: '家里产生小摩擦冷战超过 10 分钟，谁最容易先找个傻傻的台阶下？', opts: ['左边的 TA 先递零食/说话', '右边的 TA 先蹭过来抱抱', '谁先发现搞笑视频分享给对方', '同时笑场自动和好'] },
+      { vibe: 'daily', q: '冬天晚上窝在被窝里，最常发生的“领土争夺战”是？', opts: ['抢被子：总有人把被子卷成春卷', '冰凉的脚突然贴到对方暖和的腿上', '睡姿太霸道占了三分之二张床', '谁去关灯大战'] },
+      { vibe: 'night', q: '忙碌一周的周五夜晚，两个人待在家里最治愈的打开方式是？', opts: ['不开大灯，开投影配小零食微醺', '一起洗个热水澡然后躺着聊天', '什么都不想，纯粹紧紧抱着睡一觉', '临时起意去楼下散步吹夜风'] },
+      { vibe: 'night', q: '如果对方突然从背后抱住正在忙的你，你心里第一反应通常是？', opts: ['瞬间心情变甜，手里的事都不急了', '好奇“这人是不是又有啥小心思”', '顺势往后靠进怀里偷懒', '立刻转身回抱并亲一口'] },
+      { vibe: 'night', q: '你觉得对方在家里哪一个瞬间其实最没有防备、最让你心动？', opts: ['刚洗完澡头发湿漉漉迷糊的样子', '专注做一件事（做饭/工作）的侧脸', '睡着时呼吸均匀往你怀里钻的样子', '吃到好吃的东西眼睛亮起来的时候'] },
+      { vibe: 'night', q: '如果要在家里设计一个“只属于我们俩的秘密仪式”，你会选？', opts: ['每周固定一天关掉手机只做饭和聊天', '出门前和回家后必须给一个 5 秒抱抱', '每月一起写一张小纸条放进玻璃罐', '周末早晨在被窝里喝咖啡听歌'] },
+      { vibe: 'spicy', q: '亲热前最能让你瞬间进入状态的“前戏信号”是？', opts: ['从背后贴紧吻耳朵和脖颈', '昏暗灯光下慢慢脱衣服对视', '带着侵略性的深吻和用力拥抱', '边聊暧昧话题边有若即若离的触碰'] },
+      { vibe: 'spicy', q: '如果不设限制，家里你最想和对方尝试一次亲密的地点是？', opts: ['客厅沙发（换个开阔视野）', '浴室热气腾腾的淋浴间', '厨房流理台或餐桌旁', '落地窗边拉上半遮掩的窗帘'] },
+      { vibe: 'spicy', q: '在亲密关系里，两个人谁通常更享受“占据主导权”？', opts: ['左边的 TA 更强势主导', '右边的 TA 更喜欢掌控节奏', '看当天心情轮流当老大', '表面听话其实暗中反客为主'] },
+      { vibe: 'spicy', q: '在家里洗完澡后，对方哪种状态最容易让你直接扑上去？', opts: ['只裹着浴巾头发还滴水走出来', '套着宽大T恤/衬衫露出长腿', '洗完香喷喷钻进被窝蹭过来', '在镜子前擦身体乳的时候'] },
+      { vibe: 'spicy', q: '亲密互动时，最能让你体验感瞬间拉满的细节是？', opts: ['全程的眼神交流和低声耳语', '手部对腰臀或敏感处的揉捏按压', '结束后不立刻分开的相拥和轻吻', '充分且不急躁的前戏铺垫'] },
+      { vibe: 'spicy', q: '如果要在家里添点小道具或助兴元素，你最想先试试哪种？', opts: ['丝带或眼罩（剥夺视觉放大触觉）', '香薰精油全身推油按摩', '冰块或温热感官小玩法', '特别穿搭/制服小情趣'] },
+      { vibe: 'spicy', q: '亲热时对方做过的哪个小举动，其实让你特别喜欢甚至有点上瘾？', opts: ['突然把你双手按住或十指紧扣', '凑在耳边喘着气叫你的名字', '主动引导你的手去想要的地方', '结束后依然温柔地吻你的额头和背'] },
+      { vibe: 'spicy', q: '各自都很累但还是想贴贴的夜晚，最合拍的方式是？', opts: ['不一定要做到最后，光着身子抱紧睡', '来一场省力又温柔的侧卧慢节奏', '互相对对方做一次专注的贴身照顾', '先按摩放松，顺其自然看擦出什么火花'] },
+      { vibe: 'spicy', q: '你觉得你们俩在床笫之间最默契的节奏是？', opts: ['慢慢升温，越到后面越投入热烈', '干柴烈火，眼神一对上就直接开冲', '带着玩笑和挑逗，轻松又暧昧', '深夜安静无声，全靠肢体感受彼此'] },
+      { vibe: 'spicy', q: '如果今晚有一张“无条件支配券”，你最希望用来让对方？', opts: ['完全听我指挥，配合我想要的姿势与节奏', '穿我选的衣服陪我微醺一整晚', '给我来一场从头到脚的精油按摩直到睡着', '把平时不敢说的小愿望一次性坦白并实现'] },
+      { vibe: 'spicy', q: '亲吻的时候，对方把手放在你身上哪个位置最让你有感觉？', opts: ['紧紧托住后脑勺/捧着脸', '用力扣住腰窝把你往怀里按', '顺着脊背慢慢往下滑到臀部', '十指紧扣把你双手举起来按住'] },
+      { vibe: 'spicy', q: '如果周末早上不用上班，醒来后最想要的“早安仪式”是？', opts: ['迷迷糊糊被吻醒然后顺势来一场早安贴贴', '光着身子在被窝里多抱半小时再起', '一边帮对方擦背一边一起洗个晨间澡', '谁先醒谁先用亲亲把另一个叫醒'] },
+      { vibe: 'spicy', q: '如果要尝试一次简单的“居家小角色扮演”，你最感兴趣的是？', opts: ['刚下班回家的霸道总裁 vs 等投喂的猫', '专属按摩师 vs 戴眼罩的客人', '假装初次约会刚把人带回家的新鲜感', '严格听话的骑士 vs 提出各种要求的主人'] },
+      { vibe: 'spicy', q: '亲密结束后，两个人最舒服的“余韵时刻”是？', opts: ['不急着擦洗，喘着气紧紧抱在一起聊天', '相互亲亲额头和肩膀然后相拥入睡', '一起去浴室温存地帮对方冲洗干净', '嘴里还互相打趣刚才谁先认输求饶'] }
+    ];
+    const WHEEL_PRESETS = {
+      spicy: ['法式热吻 20 秒', '轻吻耳后与锁骨', '蒙眼被亲任意部位', '脱掉一件指定衣物', '贴身揉腰背 45 秒', '耳边说羞耻情话', '今晚由对方主导', '跨坐对视 20 秒'],
+      kiss: ['唇瓣深吻 20 秒', '耳垂与耳后 15 秒', '锁骨留下吻痕', '颈侧流连 20 秒', '手腕内侧与指尖', '后腰脊背轻吻', '额头鼻尖轻啄', '闭眼由TA自选位置'],
+      scene: ['卧室大床关灯', '客厅沙发角落', '浴室热气淋浴间', '落地窗边夜色', '由左方全权主导', '由右方全权主导', '蒙眼盲盒支配', '先按摩 3 分钟再继续'],
+      chores: ['我洗碗', '你洗碗', '猜拳决定', '一起洗边听歌', '免单！全给对方', '我负责倒垃圾'],
+      food: ['热辣火锅/串串', '烧烤炸鸡配可乐', '各自煮一碗神仙面', '清淡减脂轻食', '随机盲盒外卖', '今晚一方亲自下厨'],
+      treat: ['肩颈按摩 5 分钟', '贴贴抱抱 1 分钟', '讲一个睡前故事', '明早帮忙买早餐', '任提一个不过分要求', '亲亲脸颊 3 下'],
+      weekend: ['窝沙发连看两部电影', '一起打双人联机游戏', '大扫除后买顿好的', '下楼买杯咖啡散步', '各自放空躺平半天', '尝试做一道没做过的菜']
+    };
+
+    function escHtml(str) {
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function switchTab(tab) {
+      state.activeTab = tab;
+      saveState();
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+      if (tab === 'wheel') drawWheel();
+      if (tab === 'coupons') renderCoupons();
+      if (tab === 'cards') renderCardsUI();
+    }
+    function setVibe(vibe) {
+      state.vibe = vibe;
+      saveState();
+      updateVibeUI();
+      if (state.activeTab === 'sync') nextSyncQuestion();
+      playTone(480, 0.06);
+    }
+    function updateVibeUI() {
+      document.body.classList.toggle('night-mode', state.vibe === 'night');
+      document.body.classList.toggle('spicy-mode', state.vibe === 'spicy');
+      document.getElementById('vibe-daily').classList.toggle('active', state.vibe === 'daily');
+      document.getElementById('vibe-night').classList.toggle('active', state.vibe === 'night');
+      document.getElementById('vibe-spicy').classList.toggle('active', state.vibe === 'spicy');
+    }
+    function renderScoreboard() {
+      [0, 1].forEach(i => {
+        const p = state.players[i];
+        const idx = i + 1;
+        document.getElementById(`p${idx}-name`).textContent = p.name;
+        document.getElementById(`p${idx}-avatar`).textContent = p.avatar;
+        document.getElementById(`p${idx}-score`).textContent = `${p.score} ❤️`;
+        document.getElementById(`p${idx}-coupons`).textContent = state.wallet.filter(w => w.owner === i && !w.used).length;
+        document.getElementById(`p${idx}-card`).classList.toggle('active-turn', state.boardTurn === i);
+      });
+    }
+    function addScore(playerIdx, delta) {
+      state.players[playerIdx].score = Math.max(0, state.players[playerIdx].score + delta);
+      saveState();
+      renderScoreboard();
+      renderCoupons();
+    }
+
+    let boardLocked = false;
+    function renderBoard() {
+      const grid = document.getElementById('board-grid');
+      grid.innerHTML = '';
+      const coordToTile = {};
+      const tileDotColors = { start: 'var(--c3)', sweet: 'var(--c1)', chore: 'var(--c2)', talk: 'var(--c4)', lucky: 'var(--success)', trick: 'var(--c5)' };
+      PERIMETER_COORDS.forEach(([r, c], idx) => { coordToTile[`${r},${c}`] = BOARD_TILES[idx]; });
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 5; c++) {
+          if (r === 1 && c === 1) {
+            const hub = document.createElement('div');
+            hub.className = 'hub';
+            hub.innerHTML = `
+              <div style="font-size:28px;">🏡</div>
+              <div style="font-size:14px;font-weight:700;">我们的小家</div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.4;">掷骰子漫步家里的角落<br>解锁甜蜜、家务或真心话</div>
+              <div style="font-size:12px;display:flex;gap:12px;">
+                <span>${escHtml(state.players[0].avatar)} 格${state.players[0].pos + 1}</span>
+                <span>${escHtml(state.players[1].avatar)} 格${state.players[1].pos + 1}</span>
+              </div>
+            `;
+            grid.appendChild(hub);
+            continue;
+          }
+          if (r >= 1 && r <= 3 && c >= 1 && c <= 3) continue;
+          const tile = coordToTile[`${r},${c}`];
+          const p0Here = state.players[0].pos === tile.id;
+          const p1Here = state.players[1].pos === tile.id;
+          const activeHere = state.players[state.boardTurn].pos === tile.id;
+          const cell = document.createElement('div');
+          cell.className = 'tile' + (activeHere ? ' active-tile' : '');
+          cell.innerHTML = `
+            <span class="tile-dot" style="background:${tileDotColors[tile.type] || 'var(--muted)'};"></span>
+            <span style="font-size:18px;">${tile.icon}</span>
+            <span style="font-weight:600;line-height:1.2;">${tile.name}</span>
+            <div style="min-height:16px;display:flex;gap:3px;">
+              ${p0Here ? `<span>${escHtml(state.players[0].avatar)}</span>` : ''}
+              ${p1Here ? `<span>${escHtml(state.players[1].avatar)}</span>` : ''}
+            </div>
+          `;
+          grid.appendChild(cell);
+        }
+      }
+      const cp = state.players[state.boardTurn];
+      const ct = BOARD_TILES[cp.pos];
+      document.getElementById('board-current-player').textContent = `${cp.avatar} ${cp.name} 的回合`;
+      document.getElementById('board-current-tile').textContent = `${ct.icon} ${ct.name}`;
+      renderScoreboard();
+    }
+    function appendBoardLog(msg) {
+      const log = document.getElementById('board-log');
+      const item = document.createElement('div');
+      item.textContent = msg;
+      log.prepend(item);
+      while (log.children.length > 12) log.removeChild(log.lastChild);
+    }
+    function rollDice() {
+      if (boardLocked) return;
+      boardLocked = true;
+      const rollBtn = document.getElementById('roll-btn');
+      const diceEl = document.getElementById('dice-visual');
+      rollBtn.disabled = true;
+      diceEl.classList.add('spinning-dice');
+      playTone(340, 0.06, 'square', 0.05);
+      const finalSteps = Math.floor(Math.random() * 6) + 1;
+      const faces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+      let ticks = 0;
+      const t = setInterval(() => {
+        diceEl.textContent = faces[Math.floor(Math.random() * 6)];
+        ticks++;
+        if (ticks >= 8) {
+          clearInterval(t);
+          diceEl.classList.remove('spinning-dice');
+          diceEl.textContent = faces[finalSteps - 1];
+          movePlayerSteps(finalSteps);
+        }
+      }, 65);
+    }
+    function movePlayerSteps(steps) {
+      const pIdx = state.boardTurn;
+      const p = state.players[pIdx];
+      let remaining = steps;
+      const t = setInterval(() => {
+        const prev = p.pos;
+        p.pos = (p.pos + 1) % BOARD_TILES.length;
+        playTone(440 + p.pos * 18, 0.05, 'sine', 0.06);
+        if (prev > p.pos) {
+          addScore(pIdx, 2);
+          appendBoardLog(`🚪 ${p.name} 路过玄关，领取回家奖励 +2 ❤️`);
+        }
+        renderBoard();
+        remaining--;
+        if (remaining <= 0) {
+          clearInterval(t);
+          saveState();
+          triggerTileEvent(pIdx, BOARD_TILES[p.pos], steps);
+        }
+      }, 210);
+    }
+    function triggerTileEvent(pIdx, tile, steps) {
+      const p = state.players[pIdx];
+      const otherIdx = 1 - pIdx;
+      const other = state.players[otherIdx];
+      const deck = EVENT_DECK[state.vibe];
+      const cardBox = document.getElementById('board-event-card');
+      const badge = document.getElementById('event-badge');
+      const reward = document.getElementById('event-reward');
+      const loc = document.getElementById('event-location');
+      const text = document.getElementById('event-text');
+      const actions = document.getElementById('event-actions');
+
+      document.getElementById('board-dice-area').classList.add('hidden');
+      cardBox.classList.remove('hidden');
+      clearEventTimer();
+      document.getElementById('event-timer-box').classList.add('hidden');
+      loc.textContent = `📍 ${tile.icon} ${tile.name}（掷出 ${steps} 点）`;
+      actions.innerHTML = '';
+
+      if (tile.type === 'start') {
+        badge.textContent = '🏠 回家加成';
+        reward.textContent = '+1 ❤️';
+        text.textContent = `刚好停在玄关！给 ${other.name} 一个回家的热情拥抱，再额外获得 1 颗 ❤️。`;
+        actions.appendChild(makeBtn('抱完领奖 (+1 ❤️)', true, () => finishBoardTurn(pIdx, 1, `🏠 ${p.name} 停在玄关抱抱，+1 ❤️`)));
+        return;
+      }
+      if (tile.type === 'lucky') {
+        const luckEvents = [
+          { msg: `✨ 在 ${tile.name} 翻到了藏起来的私房惊喜！直接获得 +3 ❤️！`, delta: 3 },
+          { msg: `☕ 今天家务运气爆棚！两人一起喝口水歇会儿，双双 +2 ❤️！`, delta: 2, both: true },
+          { msg: `📦 拆到心心念念的快递！展示一个开心的表情，收获 +2 ❤️。`, delta: 2 }
+        ];
+        const pick = luckEvents[Math.floor(Math.random() * luckEvents.length)];
+        badge.textContent = '🎁 幸运事件';
+        reward.textContent = pick.both ? '双方 +2 ❤️' : `+${pick.delta} ❤️`;
+        text.textContent = pick.msg;
+        actions.appendChild(makeBtn('开心收下', true, () => {
+          if (pick.both) addScore(otherIdx, pick.delta);
+          finishBoardTurn(pIdx, pick.delta, `🎁 ${p.name} 在${tile.name}触发幸运事件`);
+        }));
+        return;
+      }
+      if (tile.type === 'trick') {
+        if (Math.random() < 0.45) {
+          badge.textContent = '😈 小心机时刻';
+          reward.textContent = '偷取 1 ❤️';
+          text.textContent = `在 ${tile.name} 发现神秘开关！可以直接从 ${other.name} 那里偷走 1 颗 ❤️，或者大度送对方 +2 ❤️。`;
+          actions.appendChild(makeBtn(`偷 ${other.name} 1 ❤️`, true, () => {
+            if (other.score > 0) {
+              addScore(otherIdx, -1);
+              finishBoardTurn(pIdx, 1, `😈 ${p.name} 悄悄拿走了 ${other.name} 1 ❤️`);
+            } else {
+              finishBoardTurn(pIdx, 1, `😈 ${other.name} 没心可偷，系统补贴 ${p.name} +1 ❤️`);
+            }
+          }));
+          actions.appendChild(makeBtn(`大度送 ${other.name} +2 ❤️`, false, () => {
+            addScore(otherIdx, 2);
+            finishBoardTurn(pIdx, 1, `😇 ${p.name} 送了 ${other.name} +2 ❤️`);
+          }));
+        } else {
+          badge.textContent = '🔀 客厅互换';
+          reward.textContent = '+2 ❤️';
+          text.textContent = `神秘盲盒打开！立刻和 ${other.name} 互换棋盘位置，并夸对方一句“真好看”。`;
+          actions.appendChild(makeBtn('互换位置 (+2 ❤️)', true, () => {
+            const tmp = p.pos; p.pos = other.pos; other.pos = tmp;
+            finishBoardTurn(pIdx, 2, `🔀 ${p.name} 与 ${other.name} 互换了位置！`);
+          }));
+        }
+        return;
+      }
+      const pool = deck[tile.type] || deck.sweet;
+      const prompt = pool[Math.floor(Math.random() * pool.length)];
+      const labelsByVibe = {
+        daily: { sweet: '🌷 甜蜜互动', chore: '🧹 同居日常', talk: '💬 走心对话' },
+        night: { sweet: '🌙 暧昧互动', chore: '🕯️ 夜间仪式', talk: '💭 枕边真心话' },
+        spicy: { sweet: '🔥 炽热挑逗', chore: '💋 私密空间', talk: '🤫 欲望坦白' }
+      };
+      const labels = labelsByVibe[state.vibe] || labelsByVibe.daily;
+      badge.textContent = labels[tile.type] || '🌷 互动';
+      const pts = state.vibe === 'spicy' ? 3 : 2;
+      reward.textContent = `完成 +${pts} ❤️`;
+      text.textContent = prompt;
+      setupEventTimer(prompt);
+      actions.appendChild(makeBtn(`已甜甜蜜蜜完成 (+${pts} ❤️)`, true, () => {
+        playMatchChime();
+        finishBoardTurn(pIdx, pts, `${labels[tile.type].split(' ')[0]} ${p.name} 在${tile.name}完成挑战 +${pts} ❤️`);
+      }));
+      actions.appendChild(makeBtn('🔄 换一条任务', false, () => {
+        const altPool = pool.filter(x => x !== text.textContent);
+        const nextPrompt = altPool.length ? altPool[Math.floor(Math.random() * altPool.length)] : pool[Math.floor(Math.random() * pool.length)];
+        text.textContent = nextPrompt;
+        setupEventTimer(nextPrompt);
+        playTone(460, 0.05);
+      }));
+      actions.appendChild(makeBtn('害羞跳过 (+0 ❤️)', false, () => finishBoardTurn(pIdx, 0, `🙈 ${p.name} 害羞跳过了${tile.name}挑战`)));
+    }
+    let eventTimerInterval = null, eventTimerTarget = 0, eventTimerLeft = 0;
+    function clearEventTimer() {
+      if (eventTimerInterval) { clearInterval(eventTimerInterval); eventTimerInterval = null; }
+    }
+    function setupEventTimer(promptText) {
+      clearEventTimer();
+      const box = document.getElementById('event-timer-box');
+      const m = promptText.match(/(\d+)\s*秒/);
+      const minM = promptText.match(/(\d+)\s*分钟/);
+      if (m) eventTimerTarget = parseInt(m[1], 10);
+      else if (minM && parseInt(minM[1], 10) <= 5) eventTimerTarget = parseInt(minM[1], 10) * 60;
+      else { box.classList.add('hidden'); return; }
+      eventTimerLeft = eventTimerTarget;
+      box.classList.remove('hidden');
+      document.getElementById('event-timer-display').textContent = `⏱️ 挑战倒计时：${eventTimerLeft} 秒`;
+      document.getElementById('event-timer-btn').textContent = '开始计时';
+    }
+    function toggleEventTimer() {
+      const display = document.getElementById('event-timer-display');
+      const btn = document.getElementById('event-timer-btn');
+      if (eventTimerInterval) { clearEventTimer(); btn.textContent = '继续计时'; return; }
+      if (eventTimerLeft <= 0) eventTimerLeft = eventTimerTarget;
+      btn.textContent = '暂停';
+      playTone(540, 0.06);
+      eventTimerInterval = setInterval(() => {
+        eventTimerLeft--;
+        if (eventTimerLeft <= 0) {
+          clearEventTimer();
+          display.textContent = '🔔 时间到！可以亲一口收尾啦';
+          btn.textContent = '重来';
+          playMatchChime();
+        } else {
+          display.textContent = `⏱️ 剩余 ${eventTimerLeft} 秒`;
+          if (eventTimerLeft <= 3) playTone(660, 0.04, 'sine', 0.05);
+        }
+      }, 1000);
+    }
+    function makeBtn(label, primary, fn) {
+      const b = document.createElement('button');
+      b.textContent = label;
+      b.className = 'btn' + (primary ? ' btn-primary' : '');
+      b.onclick = fn;
+      return b;
+    }
+    function finishBoardTurn(pIdx, delta, logMsg) {
+      clearEventTimer();
+      document.getElementById('event-timer-box').classList.add('hidden');
+      if (delta !== 0) addScore(pIdx, delta);
+      appendBoardLog(logMsg);
+      state.boardTurn = 1 - state.boardTurn;
+      saveState();
+      document.getElementById('board-event-card').classList.add('hidden');
+      document.getElementById('board-dice-area').classList.remove('hidden');
+      document.getElementById('roll-btn').disabled = false;
+      boardLocked = false;
+      renderBoard();
+    }
+
+    let syncSession = { currentQ: null, phase: 'p1', p1Choice: null, p2Choice: null, usedIndices: new Set() };
+    function getAllSyncQuestions() {
+      return [...state.customQuestions.map(q => ({ ...q, isCustom: true })), ...SYNC_QUESTIONS.filter(q => q.vibe === state.vibe)];
+    }
+    function nextSyncQuestion() {
+      const pool = getAllSyncQuestions();
+      if (syncSession.usedIndices.size >= pool.length) syncSession.usedIndices.clear();
+      let idx, guard = 0;
+      do { idx = Math.floor(Math.random() * pool.length); guard++; } while (syncSession.usedIndices.has(idx) && guard < 40);
+      syncSession.usedIndices.add(idx);
+      syncSession.currentQ = pool[idx];
+      syncSession.phase = 'p1';
+      syncSession.p1Choice = null;
+      syncSession.p2Choice = null;
+      renderSyncStage();
+    }
+    function renderSyncStage() {
+      if (!syncSession.currentQ) { nextSyncQuestion(); return; }
+      const stage = document.getElementById('sync-stage');
+      const q = syncSession.currentQ;
+      const p1 = state.players[0], p2 = state.players[1];
+      document.getElementById('sync-stats').textContent = `默契率 ${state.syncStats.matched}/${state.syncStats.total}`;
+      if (syncSession.phase === 'p1' || syncSession.phase === 'p2') {
+        const actor = syncSession.phase === 'p1' ? p1 : p2;
+        const stepLabel = syncSession.phase === 'p1' ? '第 1 步 · 请别让对方偷看屏幕' : '第 2 步 · 轮到你盲选啦';
+        stage.innerHTML = `
+          <div class="pop" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="row">
+              <span style="padding:4px 10px;border-radius:999px;background:var(--card-soft);font-size:12px;font-weight:700;">${escHtml(actor.avatar)} ${escHtml(actor.name)} 作答中${q.isCustom ? ' · 自定义题' : ''}</span>
+              <div style="display:flex;align-items:center;gap:8px;">
+                ${q.isCustom ? `<button class="btn" style="padding:3px 8px;font-size:11px;color:var(--error);" onclick="deleteCurrentCustomQuestion()">删除本题</button>` : ''}
+                <span style="font-size:12px;color:var(--muted);">${stepLabel}</span>
+              </div>
+            </div>
+            <div class="soft-box" style="padding:16px;font-size:16px;font-weight:700;line-height:1.5;">${escHtml(q.q)}</div>
+            <div class="opts-grid">
+              ${q.opts.map((opt, idx) => `
+                <button class="opt-btn" onclick="pickSyncOption(${idx})">
+                  <span class="opt-letter">${String.fromCharCode(65 + idx)}</span>
+                  <span>${escHtml(opt)}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (syncSession.phase === 'curtain') {
+        stage.innerHTML = `
+          <div class="pop soft-box" style="padding:32px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
+            <div style="font-size:36px;">🔒</div>
+            <div style="font-size:16px;font-weight:700;">${escHtml(p1.avatar)} ${escHtml(p1.name)} 已锁定答案！</div>
+            <div style="font-size:13px;color:var(--muted);">现在请把手机 / 电脑递给 ${escHtml(p2.avatar)} ${escHtml(p2.name)}，不要偷看哦~</div>
+            <button class="btn btn-primary" style="padding:10px 24px;" onclick="startP2Sync()">我是 ${escHtml(p2.name)}，开始作答</button>
+          </div>
+        `;
+      } else {
+        const matched = syncSession.p1Choice === syncSession.p2Choice;
+        stage.innerHTML = `
+          <div class="pop" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="soft-box" style="padding:16px;text-align:center;border-color:${matched ? 'var(--success)' : 'var(--border)'};background:${matched ? 'var(--card-soft)' : 'var(--bg)'};">
+              <div style="font-size:28px;">${matched ? '🎉💞🎉' : '🤭💭'}</div>
+              <div style="font-size:17px;font-weight:700;margin-top:4px;">${matched ? '心有灵犀！默契达成！' : '差一点点！原来你们这样想'}</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px;">${matched ? '双方各获得 +2 ❤️ 爱意值！' : '快互相吐槽解释一下刚才的思路吧~'}</div>
+            </div>
+            <div class="soft-box" style="padding:12px;font-size:14px;font-weight:600;">${escHtml(q.q)}</div>
+            <div class="opts-grid">
+              <div class="soft-box" style="padding:12px;">
+                <div style="font-size:12px;color:var(--muted);">${escHtml(p1.avatar)} ${escHtml(p1.name)} 选了</div>
+                <div style="font-size:14px;font-weight:700;color:var(--primary);margin-top:4px;">${String.fromCharCode(65 + syncSession.p1Choice)}. ${escHtml(q.opts[syncSession.p1Choice])}</div>
+              </div>
+              <div class="soft-box" style="padding:12px;">
+                <div style="font-size:12px;color:var(--muted);">${escHtml(p2.avatar)} ${escHtml(p2.name)} 选了</div>
+                <div style="font-size:14px;font-weight:700;color:var(--primary);margin-top:4px;">${String.fromCharCode(65 + syncSession.p2Choice)}. ${escHtml(q.opts[syncSession.p2Choice])}</div>
+              </div>
+            </div>
+            <div style="text-align:center;">
+              <button class="btn btn-primary" style="padding:10px 24px;" onclick="nextSyncQuestion()">再来一题 →</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+    function deleteCurrentCustomQuestion() {
+      const q = syncSession.currentQ;
+      if (!q || !q.isCustom) return;
+      state.customQuestions = state.customQuestions.filter(item => item.q !== q.q);
+      saveState();
+      syncSession.usedIndices.clear();
+      nextSyncQuestion();
+    }
+    function pickSyncOption(idx) {
+      playTone(520, 0.07);
+      if (syncSession.phase === 'p1') {
+        syncSession.p1Choice = idx;
+        syncSession.phase = 'curtain';
+        renderSyncStage();
+      } else if (syncSession.phase === 'p2') {
+        syncSession.p2Choice = idx;
+        syncSession.phase = 'reveal';
+        state.syncStats.total++;
+        if (syncSession.p1Choice === syncSession.p2Choice) {
+          state.syncStats.matched++;
+          addScore(0, 2);
+          addScore(1, 2);
+          playMatchChime();
+        } else playTone(330, 0.14, 'triangle');
+        saveState();
+        renderSyncStage();
+      }
+    }
+    function startP2Sync() { playTone(480, 0.06); syncSession.phase = 'p2'; renderSyncStage(); }
+
+    let currentRotation = 0, wheelSpinning = false;
+    const CHART_VARS = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)'];
+    function loadWheelPreset(key) {
+      if (wheelSpinning) return;
+      state.wheelSlices = [...WHEEL_PRESETS[key]];
+      saveState(); drawWheel(); renderWheelList(); playTone(500, 0.06);
+    }
+    function addWheelSlice() {
+      const input = document.getElementById('new-slice-input');
+      const val = input.value.trim();
+      if (!val || state.wheelSlices.length >= 10) return;
+      state.wheelSlices.push(val);
+      input.value = '';
+      saveState(); drawWheel(); renderWheelList();
+    }
+    function removeWheelSlice(idx) {
+      if (wheelSpinning || state.wheelSlices.length <= 2) return;
+      state.wheelSlices.splice(idx, 1);
+      saveState(); drawWheel(); renderWheelList();
+    }
+    function renderWheelList() {
+      document.getElementById('wheel-count').textContent = `${state.wheelSlices.length} 项`;
+      document.getElementById('wheel-items-list').innerHTML = state.wheelSlices.map((item, i) => `
+        <div class="soft-box row" style="padding:8px 12px;font-size:12px;">
+          <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+            <span style="width:10px;height:10px;border-radius:50%;background:${CHART_VARS[i % CHART_VARS.length]};flex-shrink:0;"></span>
+            <span style="font-weight:600;">${escHtml(item)}</span>
+          </div>
+          <button onclick="removeWheelSlice(${i})" style="border:none;background:none;color:var(--muted);cursor:pointer;">✕</button>
+        </div>
+      `).join('');
+    }
+    function drawWheel() {
+      const svg = document.getElementById('wheel-svg');
+      const slices = state.wheelSlices, n = slices.length, cx = 160, cy = 160, r = 148, anglePerSlice = (2 * Math.PI) / n;
+      let html = '';
+      for (let i = 0; i < n; i++) {
+        const s = -Math.PI / 2 + i * anglePerSlice, e = s + anglePerSlice;
+        const x1 = cx + r * Math.cos(s), y1 = cy + r * Math.sin(s), x2 = cx + r * Math.cos(e), y2 = cy + r * Math.sin(e);
+        const mid = s + anglePerSlice / 2, tr = r * 0.62, tx = cx + tr * Math.cos(mid), ty = cy + tr * Math.sin(mid), deg = (mid * 180) / Math.PI;
+        const label = escHtml(slices[i].length > 8 ? slices[i].slice(0, 7) + '…' : slices[i]);
+        html += `<g><path d="M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${anglePerSlice > Math.PI ? 1 : 0} 1 ${x2} ${y2} Z" fill="${CHART_VARS[i % CHART_VARS.length]}" stroke="var(--card)" stroke-width="2" />
+          <text x="${tx}" y="${ty}" fill="#ffffff" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="middle" transform="rotate(${deg}, ${tx}, ${ty})" style="text-shadow:0 1px 2px rgba(0,0,0,0.4);">${label}</text></g>`;
+      }
+      html += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--border)" stroke-width="3" />`;
+      svg.innerHTML = html;
+    }
+    function spinWheel() {
+      if (wheelSpinning) return;
+      wheelSpinning = true;
+      const rewardBox = document.getElementById('wheel-reward-actions');
+      if (rewardBox) rewardBox.classList.add('hidden');
+      const slices = state.wheelSlices, n = slices.length, sliceDeg = 360 / n;
+      currentRotation += (5 + Math.floor(Math.random() * 4)) * 360 + Math.floor(Math.random() * 360);
+      document.getElementById('wheel-svg').style.transform = `rotate(${currentRotation}deg)`;
+      document.getElementById('wheel-result').textContent = '命运齿轮飞速旋转中…';
+      let tickCount = 0;
+      const tickTimer = setInterval(() => {
+        playTone(620 - tickCount * 12, 0.03, 'triangle', 0.04);
+        if (++tickCount > 16) clearInterval(tickTimer);
+      }, 180);
+      setTimeout(() => {
+        const normalized = ((currentRotation % 360) + 360) % 360;
+        const winningIdx = Math.floor(((360 - normalized) % 360) / sliceDeg) % n;
+        document.getElementById('wheel-result').innerHTML = `✨ 命运选中了：<span style="color:var(--primary);font-weight:800;margin:0 4px;">${escHtml(slices[winningIdx])}</span>！快执行吧~`;
+        if (rewardBox) {
+          rewardBox.innerHTML = `
+            <button class="btn" style="padding:5px 10px;font-size:12px;" onclick="rewardWheelPlayer(0)">${escHtml(state.players[0].avatar)} ${escHtml(state.players[0].name)} 完成 +1 ❤️</button>
+            <button class="btn" style="padding:5px 10px;font-size:12px;" onclick="rewardWheelPlayer(1)">${escHtml(state.players[1].avatar)} ${escHtml(state.players[1].name)} 完成 +1 ❤️</button>
+          `;
+          rewardBox.classList.remove('hidden');
+        }
+        playMatchChime();
+        wheelSpinning = false;
+      }, 3850);
+    }
+    function rewardWheelPlayer(idx) {
+      addScore(idx, 1);
+      playMatchChime();
+      const rewardBox = document.getElementById('wheel-reward-actions');
+      if (rewardBox) rewardBox.classList.add('hidden');
+      document.getElementById('wheel-result').innerHTML = `🎉 ${escHtml(state.players[idx].avatar)} ${escHtml(state.players[idx].name)} 已完成并收获 <span style="color:var(--primary);font-weight:800;">+1 ❤️</span>！`;
+    }
+
+    const slotLocked = [false, false, false];
+    const currentSlots = [SCENARIO_SLOTS[0][0], SCENARIO_SLOTS[1][0], SCENARIO_SLOTS[2][0]];
+    let scenarioSpinning = false, activeCard = null, cardTimerInterval = null, cardTimerTarget = 0, cardTimerLeft = 0;
+    const usedCardKeys = new Set();
+    function toggleSlotLock(idx) {
+      slotLocked[idx] = !slotLocked[idx];
+      const btn = document.getElementById(`lock-slot-${idx}`);
+      btn.textContent = slotLocked[idx] ? '🔒 已锁' : '🔓 未锁';
+      btn.className = 'btn' + (slotLocked[idx] ? ' btn-primary' : '');
+      playTone(460, 0.05);
+    }
+    function spinScenario() {
+      if (scenarioSpinning) return;
+      scenarioSpinning = true;
+      let ticks = 0;
+      const t = setInterval(() => {
+        for (let i = 0; i < 3; i++) {
+          if (!slotLocked[i]) {
+            const pool = SCENARIO_SLOTS[i];
+            currentSlots[i] = pool[Math.floor(Math.random() * pool.length)];
+            document.getElementById(`slot-val-${i}`).textContent = currentSlots[i];
+          }
+        }
+        playTone(400 + ticks * 25, 0.03, 'triangle', 0.04);
+        if (++ticks >= 10) {
+          clearInterval(t);
+          scenarioSpinning = false;
+          playMatchChime();
+          document.getElementById('scenario-note').textContent = '✨ 今晚专属剧本已生成！满意的话就点击右侧接下剧本~';
+        }
+      }, 75);
+    }
+    function acceptScenario() {
+      addScore(0, 2); addScore(1, 2); playMatchChime();
+      document.getElementById('scenario-note').textContent = '🔥 已接下今晚剧本！双方各获得 +2 ❤️，记得兑现哦~';
+    }
+    function setHeatLevel(lv) { state.heatLevel = lv; saveState(); renderCardsUI(); playTone(420 + lv * 70, 0.06); }
+    function switchCardTurn() { state.cardTurn = 1 - (state.cardTurn || 0); saveState(); renderCardsUI(); }
+    function renderCardsUI() {
+      [1, 2, 3].forEach(lv => {
+        const el = document.getElementById(`heat-${lv}`);
+        if (el) el.classList.toggle('active', (state.heatLevel || 2) === lv);
+      });
+      const p = state.players[state.cardTurn || 0];
+      const turnBtn = document.getElementById('card-turn-btn');
+      if (turnBtn) turnBtn.textContent = `🎯 本轮：${p.avatar} ${p.name}`;
+      const drawn = state.cardsDrawn || 0;
+      const prog = document.getElementById('card-progress');
+      if (prog) prog.textContent = `已完成 ${drawn} 张`;
+      const fill = document.getElementById('heat-bar-fill');
+      if (fill) {
+        const pct = (state.heatLevel || 2) >= 3 ? 100 : ((drawn % 4) / 4) * 100;
+        fill.style.width = `${pct}%`;
+      }
+      const manageBtn = document.getElementById('manage-cards-btn');
+      if (manageBtn) manageBtn.textContent = `📚 自定牌库 (${(state.customCards || []).length})`;
+      renderActiveCard();
+    }
+    function drawCoupleCard(kind) {
+      clearCardTimer();
+      const lv = state.heatLevel || 2;
+      const chosenType = kind === 'any' ? (Math.random() < 0.5 ? 'truth' : 'dare') : kind;
+      const customPool = (state.customCards || []).filter(c => c.level === lv && c.type === chosenType);
+      const builtIn = (CARD_DECK[lv]?.[chosenType] || []).map(text => ({ level: lv, type: chosenType, text }));
+      const pool = [...customPool, ...builtIn];
+      if (!pool.length) return;
+      for (let i = 0; i < 20; i++) {
+        const cand = pool[Math.floor(Math.random() * pool.length)];
+        const key = `${lv}-${chosenType}-${cand.text}`;
+        if (!usedCardKeys.has(key) || i === 19) {
+          if (usedCardKeys.size > 24) usedCardKeys.clear();
+          usedCardKeys.add(key);
+          activeCard = cand;
+          break;
+        }
+      }
+      playTone(chosenType === 'dare' ? 580 : 480, 0.08, 'triangle');
+      renderActiveCard();
+    }
+    function clearCardTimer() { if (cardTimerInterval) { clearInterval(cardTimerInterval); cardTimerInterval = null; } }
+    function renderActiveCard() {
+      const stage = document.getElementById('card-stage');
+      if (!stage || !activeCard) return;
+      const p = state.players[state.cardTurn || 0], lv = activeCard.level;
+      const lvNames = { 1: 'Lv.1 暧昧破冰', 2: 'Lv.2 感官挑逗', 3: 'Lv.3 炽热失控' };
+      const rewardPts = lv + 1;
+      const m = activeCard.text.match(/(\d+)\s*秒/);
+      const hasTimer = !!m;
+      if (hasTimer) { cardTimerTarget = parseInt(m[1], 10); cardTimerLeft = cardTimerTarget; }
+      stage.innerHTML = `
+        <div class="pop" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="row">
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span style="padding:3px 10px;border-radius:999px;background:var(--card-soft);font-size:12px;font-weight:700;color:var(--primary);">${lvNames[lv]}</span>
+              <span style="padding:3px 10px;border-radius:999px;border:1px solid var(--border);font-size:12px;font-weight:600;">${activeCard.type === 'truth' ? '💬 真心话' : '🔥 大冒险'}</span>
+            </div>
+            <span style="font-size:12px;font-weight:700;color:var(--primary);">完成 +${rewardPts} ❤️</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);">执行人：${escHtml(p.avatar)} ${escHtml(p.name)}</div>
+          <div style="font-size:16px;font-weight:700;line-height:1.55;">${escHtml(activeCard.text)}</div>
+          ${hasTimer ? `
+            <div class="row" style="padding:8px 12px;border-radius:10px;background:var(--card-soft);border:1px solid var(--border);">
+              <span id="card-timer-display" style="font-size:12px;font-weight:700;color:var(--primary);">⏱️ 计时挑战：${cardTimerLeft} 秒</span>
+              <button id="card-timer-btn" class="btn btn-primary" style="padding:5px 12px;font-size:12px;" onclick="toggleCardTimer()">开始计时</button>
+            </div>
+          ` : ''}
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="completeCoupleCard(${rewardPts})">✅ 坦诚/完成执行 (+${rewardPts} ❤️)</button>
+            <button class="btn" onclick="skipCoupleCard()">🍷 喝一口/认罚跳过</button>
+            <button class="btn" onclick="drawCoupleCard('${activeCard.type}')">🔄 换一张</button>
+          </div>
+        </div>
+      `;
+    }
+    function toggleCardTimer() {
+      const display = document.getElementById('card-timer-display'), btn = document.getElementById('card-timer-btn');
+      if (!display || !btn) return;
+      if (cardTimerInterval) { clearCardTimer(); btn.textContent = '继续'; return; }
+      if (cardTimerLeft <= 0) cardTimerLeft = cardTimerTarget;
+      btn.textContent = '暂停'; playTone(540, 0.06);
+      cardTimerInterval = setInterval(() => {
+        cardTimerLeft--;
+        if (cardTimerLeft <= 0) {
+          clearCardTimer(); display.textContent = '🔔 时间到！干得漂亮~'; btn.textContent = '重来'; playMatchChime();
+        } else {
+          display.textContent = `⏱️ 剩余 ${cardTimerLeft} 秒`;
+          if (cardTimerLeft <= 3) playTone(660, 0.04, 'sine', 0.05);
+        }
+      }, 1000);
+    }
+    function completeCoupleCard(pts) {
+      clearCardTimer();
+      addScore(state.cardTurn || 0, pts);
+      state.cardsDrawn = (state.cardsDrawn || 0) + 1;
+      let upgradedTo = null;
+      if (state.cardsDrawn % 4 === 0 && (state.heatLevel || 2) < 3) {
+        state.heatLevel = (state.heatLevel || 2) + 1;
+        upgradedTo = state.heatLevel;
+      }
+      state.cardTurn = 1 - (state.cardTurn || 0);
+      saveState(); playMatchChime(); activeCard = null; renderCardsUI();
+      const lvLabels = { 2: 'Lv.2 感官挑逗', 3: 'Lv.3 炽热失控' };
+      document.getElementById('card-stage').innerHTML = `
+        <div class="pop" style="text-align:center;padding:18px 0;">
+          <div style="font-size:24px;">${upgradedTo ? '🔥🔥🔥' : '🔥✨'}</div>
+          <div style="font-size:14px;font-weight:700;margin-top:4px;">完成挑战，已入账 +${pts} ❤️！</div>
+          ${upgradedTo ? `<div style="margin-top:6px;display:inline-block;padding:4px 12px;border-radius:999px;background:var(--primary);color:#fff;font-size:12px;font-weight:700;">热度自动升级至 ${lvLabels[upgradedTo]}！</div>` : ''}
+          <div style="font-size:12px;color:var(--muted);margin-top:6px;">下一轮轮到 ${escHtml(state.players[state.cardTurn].avatar)} ${escHtml(state.players[state.cardTurn].name)}，点击上方抽牌吧~</div>
+        </div>
+      `;
+    }
+    function skipCoupleCard() {
+      clearCardTimer();
+      state.cardTurn = 1 - (state.cardTurn || 0);
+      saveState(); activeCard = null; renderCardsUI();
+      document.getElementById('card-stage').innerHTML = `
+        <div class="pop" style="text-align:center;padding:18px 0;">
+          <div style="font-size:24px;">🍷🤭</div>
+          <div style="font-size:14px;font-weight:700;margin-top:4px;">认罚跳过！记得自觉喝一口或给对方一个亲亲补偿~</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">下一轮轮到 ${escHtml(state.players[state.cardTurn].avatar)} ${escHtml(state.players[state.cardTurn].name)}</div>
+        </div>
+      `;
+    }
+    function openCustomCardModal() {
+      openModal('🃏 添加专属私密卡牌', `
+        <div style="display:flex;gap:8px;">
+          <select id="ccard-level" class="input"><option value="1">Lv.1 暧昧破冰</option><option value="2" selected>Lv.2 感官挑逗</option><option value="3">Lv.3 炽热失控</option></select>
+          <select id="ccard-type" class="input"><option value="truth">💬 真心话</option><option value="dare" selected>🔥 大冒险</option></select>
+        </div>
+        <textarea id="ccard-text" class="input" rows="3" placeholder="输入你们的专属指令，加上“20 秒”等数字会自动激活倒计时器哦~"></textarea>
+        <div style="text-align:right;"><button class="btn btn-primary" onclick="saveCustomCard()">保存并立即抽出</button></div>
+      `);
+    }
+    function saveCustomCard() {
+      const level = parseInt(document.getElementById('ccard-level').value, 10) || 2;
+      const type = document.getElementById('ccard-type').value;
+      const text = document.getElementById('ccard-text').value.trim();
+      if (!text) { alert('请填写卡牌内容~'); return; }
+      const card = { level, type, text };
+      state.customCards = state.customCards || [];
+      state.customCards.unshift(card);
+      state.heatLevel = level;
+      saveState(); closeModal(); activeCard = card; renderCardsUI();
+    }
+    function openManageCustomCardsModal() {
+      const list = state.customCards || [];
+      const lvNames = { 1: 'Lv.1', 2: 'Lv.2', 3: 'Lv.3' };
+      const body = list.length === 0
+        ? `<div style="text-align:center;padding:18px;font-size:13px;color:var(--muted);">还没有添加过自定义卡牌，点「+ 自定义卡牌」加几张你们的专属玩法吧~</div>`
+        : `<div style="display:flex;flex-direction:column;gap:8px;max-height:300px;overflow-y:auto;">
+            ${list.map((c, idx) => `
+              <div class="soft-box row" style="padding:10px;align-items:flex-start;">
+                <div style="font-size:12px;line-height:1.45;flex:1;">
+                  <span style="font-weight:700;color:var(--primary);">${lvNames[c.level] || 'Lv.2'} · ${c.type === 'truth' ? '真心话' : '大冒险'}</span>
+                  <div style="margin-top:3px;">${escHtml(c.text)}</div>
+                </div>
+                <button class="btn" style="padding:3px 8px;font-size:11px;color:var(--error);" onclick="deleteCustomCard(${idx})">删除</button>
+              </div>
+            `).join('')}
+          </div>`;
+      openModal(`📚 自定义私密卡牌 (${list.length})`, body);
+    }
+    function deleteCustomCard(idx) {
+      state.customCards.splice(idx, 1);
+      saveState();
+      renderCardsUI();
+      openManageCustomCardsModal();
+    }
+
+    function setCouponBuyer(idx) { state.couponBuyer = idx; saveState(); renderCoupons(); }
+    function renderCoupons() {
+      [0, 1].forEach(i => {
+        const el = document.getElementById(i === 0 ? 'buyer-p1' : 'buyer-p2');
+        const p = state.players[i];
+        el.textContent = `${p.avatar} ${p.name} (${p.score} ❤️)`;
+        el.className = 'btn' + (state.couponBuyer === i ? ' btn-primary' : '');
+      });
+      const buyer = state.players[state.couponBuyer];
+      document.getElementById('coupon-shop-grid').innerHTML = state.coupons.map(c => {
+        const ok = buyer.score >= c.cost;
+        const isCustom = String(c.id).startsWith('c_');
+        return `
+          <div class="soft-box" style="padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+            <div>
+              <div class="row">
+                <span style="font-size:22px;">${escHtml(c.icon)}</span>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  ${isCustom ? `<button onclick="deleteCustomCoupon('${escHtml(c.id)}')" style="border:none;background:none;color:var(--muted);cursor:pointer;font-size:12px;" title="删除自定义券">✕</button>` : ''}
+                  <span style="font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--card-soft);color:var(--primary);">${c.cost} ❤️</span>
+                </div>
+              </div>
+              <div style="font-size:14px;font-weight:700;margin-top:6px;">${escHtml(c.title)}</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45;">${escHtml(c.desc)}</div>
+            </div>
+            <button class="btn ${ok ? 'btn-primary' : ''}" ${ok ? '' : 'disabled'} onclick="buyCoupon('${escHtml(c.id)}')">${ok ? '立即兑换' : '❤️ 不足'}</button>
+          </div>
+        `;
+      }).join('');
+      const walletList = document.getElementById('wallet-list');
+      document.getElementById('wallet-count').textContent = `${state.wallet.filter(w => !w.used).length} 张可用`;
+      walletList.innerHTML = state.wallet.length === 0
+        ? `<div class="soft-box" style="grid-column:1/-1;padding:18px;text-align:center;font-size:12px;color:var(--muted);border-style:dashed;">卡包还是空的，先去游戏里赚 ❤️ 吧！</div>`
+        : state.wallet.map((w, idx) => {
+          const owner = state.players[w.owner] || state.players[0];
+          return `
+              <div class="soft-box row" style="padding:12px;opacity:${w.used ? 0.55 : 1};">
+                <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                  <span style="font-size:22px;">${escHtml(w.icon)}</span>
+                  <div>
+                    <div style="font-size:14px;font-weight:700;text-decoration:${w.used ? 'line-through' : 'none'};">${escHtml(w.title)}</div>
+                    <div style="font-size:12px;color:var(--muted);">归属：${escHtml(owner.avatar)} ${escHtml(owner.name)} · ${escHtml(w.date)}</div>
+                  </div>
+                </div>
+                ${w.used ? `<button class="btn" onclick="deleteWalletItem(${idx})">移除</button>` : `<button class="btn btn-primary" onclick="useCoupon(${idx})">核销使用</button>`}
+              </div>
+            `;
+        }).join('');
+    }
+    function deleteCustomCoupon(couponId) {
+      state.coupons = state.coupons.filter(c => c.id !== couponId);
+      saveState();
+      renderCoupons();
+    }
+    function buyCoupon(couponId) {
+      const c = state.coupons.find(x => x.id === couponId);
+      const b = state.couponBuyer;
+      if (!c || state.players[b].score < c.cost) return;
+      addScore(b, -c.cost);
+      const now = new Date();
+      state.wallet.unshift({ icon: c.icon, title: c.title, owner: b, used: false, date: `${now.getMonth() + 1}/${now.getDate()}` });
+      saveState(); playMatchChime(); renderScoreboard(); renderCoupons();
+    }
+    function useCoupon(idx) { state.wallet[idx].used = true; saveState(); playTone(660, 0.12, 'triangle'); renderScoreboard(); renderCoupons(); }
+    function deleteWalletItem(idx) { state.wallet.splice(idx, 1); saveState(); renderCoupons(); }
+
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+    function closeModal() { document.getElementById('modal-backdrop').classList.add('hidden'); }
+    function openHelpModal() {
+      openModal('📖 同居小窝大作战 · 玩法指南', `
+        <div style="font-size:13px;line-height:1.65;display:flex;flex-direction:column;gap:8px;">
+          <div><b>1. 三种氛围模式：</b>右上角可随时切换「🌤️ 慵懒日常」「🌙 深夜微醺」「🔥 私密升温」，棋盘任务与默契题库会实时同步变化。</div>
+          <div><b>2. 客厅大富翁：</b>轮流掷骰子在家里 16 个角落触发互动，每完成任务赚取 ❤️，经过玄关起点自动 +2 ❤️。</div>
+          <div><b>3. 升温抽卡 & 剧本：</b>先用老虎机摇出今晚地点与状态（可点 🔒 锁定单栏），再到下方梯度抽卡，每完成 4 张自动升温！</div>
+          <div><b>4. 灵魂默契盲选：</b>一人先选并锁定遮罩后把屏幕递给另一人，选项一致双方各得 +2 ❤️。</div>
+          <div><b>5. 爱意兑换券：</b>用赚到的 ❤️ 兑换各种家务豁免券或亲密特权券，存在本地浏览器卡包中随时核销。</div>
+        </div>
+      `);
+    }
+    function openSettingsModal() {
+      const avatars = ['🐱', '🐻', '🐶', '🐰', '🦊', '🐼', '🐥', '🐸'];
+      openModal('✏️ 修改双人昵称与头像', `
+        <div style="font-size:12px;color:var(--muted);">玩家 1</div>
+        <div style="display:flex;gap:8px;">
+          <select id="edit-p1-av" class="input" style="width:68px;">${avatars.map(a => `<option value="${a}" ${state.players[0].avatar === a ? 'selected' : ''}>${a}</option>`).join('')}</select>
+          <input id="edit-p1-name" class="input" maxlength="10" value="${escHtml(state.players[0].name)}" />
+        </div>
+        <div style="font-size:12px;color:var(--muted);">玩家 2</div>
+        <div style="display:flex;gap:8px;">
+          <select id="edit-p2-av" class="input" style="width:68px;">${avatars.map(a => `<option value="${a}" ${state.players[1].avatar === a ? 'selected' : ''}>${a}</option>`).join('')}</select>
+          <input id="edit-p2-name" class="input" maxlength="10" value="${escHtml(state.players[1].name)}" />
+        </div>
+        <div class="row" style="padding-top:6px;">
+          <button style="border:none;background:none;color:var(--error);font-size:12px;cursor:pointer;" onclick="resetAllGame()">重置积分与棋盘</button>
+          <button class="btn btn-primary" onclick="savePlayerSettings()">保存</button>
+        </div>
+      `);
+    }
+    function savePlayerSettings() {
+      state.players[0].name = document.getElementById('edit-p1-name').value.trim() || '小橘';
+      state.players[0].avatar = document.getElementById('edit-p1-av').value;
+      state.players[1].name = document.getElementById('edit-p2-name').value.trim() || '小熊';
+      state.players[1].avatar = document.getElementById('edit-p2-av').value;
+      saveState(); closeModal(); renderBoard(); renderCardsUI(); renderSyncStage(); renderCoupons();
+    }
+    function resetAllGame() {
+      clearEventTimer(); clearCardTimer();
+      state.players[0].score = 5; state.players[0].pos = 0;
+      state.players[1].score = 5; state.players[1].pos = 0;
+      state.boardTurn = 0; state.cardTurn = 0; state.cardsDrawn = 0;
+      state.syncStats = { total: 0, matched: 0 };
+      activeCard = null; boardLocked = false;
+      document.getElementById('board-event-card').classList.add('hidden');
+      document.getElementById('board-dice-area').classList.remove('hidden');
+      document.getElementById('roll-btn').disabled = false;
+      document.getElementById('board-log').innerHTML = '<div>🏡 新的一局开始啦！快掷骰子吧。</div>';
+      saveState(); closeModal(); renderBoard(); renderCardsUI(); renderSyncStage(); renderCoupons();
+    }
+    function openCustomQuestionModal() {
+      openModal('💞 添加属于你们的默契题', `
+        <input id="cq-title" class="input" placeholder="问题：比如“我生气不说话时最想要什么？”" />
+        <input id="cq-a" class="input" placeholder="选项 A" />
+        <input id="cq-b" class="input" placeholder="选项 B" />
+        <input id="cq-c" class="input" placeholder="选项 C（可选）" />
+        <input id="cq-d" class="input" placeholder="选项 D（可选）" />
+        <div style="text-align:right;"><button class="btn btn-primary" onclick="saveCustomQuestion()">保存并立即出这题</button></div>
+      `);
+    }
+    function saveCustomQuestion() {
+      const q = document.getElementById('cq-title').value.trim();
+      const opts = ['cq-a', 'cq-b', 'cq-c', 'cq-d'].map(id => document.getElementById(id).value.trim()).filter(Boolean);
+      if (!q || opts.length < 2) { alert('请至少填写问题和 2 个选项哦~'); return; }
+      const newQ = { vibe: state.vibe, q, opts, isCustom: true };
+      state.customQuestions.unshift(newQ);
+      saveState(); closeModal();
+      syncSession.currentQ = newQ; syncSession.phase = 'p1';
+      renderSyncStage();
+    }
+    function openCustomCouponModal() {
+      openModal('🎟️ 新建专属兑换券', `
+        <div style="display:flex;gap:8px;">
+          <input id="cc-icon" class="input" style="width:64px;text-align:center;" maxlength="4" value="💝" />
+          <input id="cc-title" class="input" maxlength="16" placeholder="券名称，如：周末免早起券" />
+        </div>
+        <input id="cc-desc" class="input" maxlength="40" placeholder="说明，如：对方负责买早点" />
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px;">
+          <span>所需 ❤️：</span>
+          <input id="cc-cost" type="number" class="input" style="width:80px;" min="1" max="50" value="4" />
+        </div>
+        <div style="text-align:right;"><button class="btn btn-primary" onclick="saveCustomCoupon()">添加到商店</button></div>
+      `);
+    }
+    function saveCustomCoupon() {
+      const icon = document.getElementById('cc-icon').value.trim() || '💝';
+      const title = document.getElementById('cc-title').value.trim();
+      const desc = document.getElementById('cc-desc').value.trim() || '专属定制福利券';
+      const cost = Math.max(1, parseInt(document.getElementById('cc-cost').value, 10) || 4);
+      if (!title) { alert('请填写兑换券名称~'); return; }
+      state.coupons.unshift({ id: 'c_' + Date.now(), icon, title, desc, cost });
+      saveState(); closeModal(); renderCoupons();
+    }
+
+    updateVibeUI();
+    renderBoard();
+    renderCardsUI();
+    nextSyncQuestion();
+    drawWheel();
+    renderWheelList();
+    renderCoupons();
+    switchTab(state.activeTab || 'board');
+  </script>
+</body>
+
+</html>

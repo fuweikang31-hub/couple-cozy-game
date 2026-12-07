@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>微醺局 · 酒桌破冰到暧昧 真心话大冒险</title>
+  <style>
+    :root {
+      --bg: #110e16;
+      --bg-glow: radial-gradient(circle at 20% 10%, rgba(245, 158, 11, 0.14), transparent 45%),
+                 radial-gradient(circle at 85% 85%, rgba(217, 119, 6, 0.10), transparent 45%);
+      --card: #1b1623;
+      --card-soft: #261f31;
+      --border: #372d46;
+      --text: #f7f1fb;
+      --muted: #a99bb8;
+      --primary: #f59e0b;
+      --primary-2: #fbbf24;
+      --primary-fg: #1c1304;
+      --success: #34d399;
+      --danger: #fb7185;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    body.stage-2 {
+      --bg: #140e1a;
+      --bg-glow: radial-gradient(circle at 20% 10%, rgba(251, 146, 60, 0.16), transparent 48%),
+                 radial-gradient(circle at 85% 85%, rgba(244, 114, 182, 0.12), transparent 45%);
+      --primary: #fb923c;
+      --primary-2: #f472b6;
+      --primary-fg: #1d0c04;
+    }
+    body.stage-3 {
+      --bg: #180c18;
+      --bg-glow: radial-gradient(circle at 20% 10%, rgba(236, 72, 153, 0.18), transparent 50%),
+                 radial-gradient(circle at 85% 85%, rgba(168, 85, 247, 0.14), transparent 45%);
+      --card: #221324;
+      --card-soft: #311a34;
+      --border: #4a284e;
+      --primary: #ec4899;
+      --primary-2: #f472b6;
+      --primary-fg: #ffffff;
+    }
+    body.stage-4 {
+      --bg: #1a0811;
+      --bg-glow: radial-gradient(circle at 25% 10%, rgba(244, 63, 94, 0.24), transparent 50%),
+                 radial-gradient(circle at 80% 85%, rgba(225, 29, 72, 0.18), transparent 48%);
+      --card: #26101c;
+      --card-soft: #381629;
+      --border: #592340;
+      --primary: #f43f5e;
+      --primary-2: #fb7185;
+      --primary-fg: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-glow);
+      color: var(--text);
+      transition: background-color 0.45s ease, color 0.3s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1060px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.35s ease, background 0.35s ease;
+    }
+    .soft-box {
+      background: rgba(12, 9, 16, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card-soft);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover { opacity: 0.92; border-color: var(--primary); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .hidden { display: none !important; }
+
+    /* Stage selector */
+    .stage-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+    @media (max-width: 680px) { .stage-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stage-pill {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: rgba(12, 9, 16, 0.4);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .stage-pill.active {
+      border-color: var(--primary);
+      background: var(--card-soft);
+      color: var(--text);
+      box-shadow: 0 0 0 1px var(--primary) inset;
+    }
+    .stage-pill .st-title { font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+    .stage-pill .st-sub { font-size: 11px; opacity: 0.8; margin-top: 3px; }
+    .heat-track { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 10px; }
+    .heat-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #ec4899, #f43f5e); transition: width 0.35s ease; }
+
+    /* Players bar */
+    .players-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-top: 12px; }
+    .player-chip {
+      flex: 0 0 auto;
+      min-width: 128px;
+      padding: 9px 11px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(12, 9, 16, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .player-chip.actor { border-color: var(--primary); background: var(--card-soft); box-shadow: 0 0 14px rgba(244, 63, 94, 0.22); }
+    .player-chip.partner { border-color: #a78bfa; background: rgba(167, 139, 250, 0.12); }
+    .chip-badge { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; }
+    .badge-actor { background: var(--primary); color: var(--primary-fg); }
+    .badge-partner { background: #a78bfa; color: #160c29; }
+
+    /* Main stage layout */
+    .main-grid { display: grid; grid-template-columns: 0.95fr 1.15fr; gap: 16px; align-items: start; }
+    @media (max-width: 840px) { .main-grid { grid-template-columns: 1fr; } }
+
+    /* Bar Table Spin Bottle */
+    .table-arena {
+      position: relative;
+      width: 300px;
+      height: 300px;
+      margin: 6px auto;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, rgba(12,9,16,0.72) 68%, rgba(255,255,255,0.03) 100%);
+      border: 2px solid var(--border);
+      box-shadow: inset 0 0 36px rgba(0,0,0,0.55), 0 10px 28px rgba(0,0,0,0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+    .table-ring {
+      position: absolute;
+      inset: 34px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255,255,255,0.12);
+      pointer-events: none;
+    }
+    .seat-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      z-index: 3;
+      transition: transform 0.2s ease;
+    }
+    .seat-node:hover { transform: translate(-50%, -50%) scale(1.08); }
+    .seat-bubble {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--card-soft);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+      transition: all 0.25s ease;
+    }
+    .seat-node.is-actor .seat-bubble { border-color: var(--primary); box-shadow: 0 0 16px var(--primary); transform: scale(1.1); }
+    .seat-node.is-partner .seat-bubble { border-color: #a78bfa; box-shadow: 0 0 14px rgba(167,139,250,0.7); }
+    .seat-name {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(12, 9, 16, 0.88);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      max-width: 72px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bottle-wrap {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    #bottle-svg {
+      width: 112px;
+      height: 112px;
+      transition: transform 3.1s cubic-bezier(0.14, 0.88, 0.22, 1);
+      filter: drop-shadow(0 6px 14px rgba(0,0,0,0.55));
+    }
+
+    @keyframes pop { 0% { opacity: 0; transform: scale(0.96) translateY(6px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+    .pop { animation: pop 0.22s ease-out both; }
+
+    .card-display {
+      min-height: 220px;
+      padding: 20px;
+      border-radius: 16px;
+      background: linear-gradient(155deg, rgba(255,255,255,0.04), rgba(0,0,0,0.35));
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(12, 9, 16, 0.65);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    .input:focus { border-color: var(--primary); }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+    .modal { width: 100%; max-width: 460px; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; box-shadow: 0 24px 50px rgba(0,0,0,0.5); display: flex; flex-direction: column; gap: 12px; }
+    .game-switcher {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 12px;
+      box-shadow: var(--shadow);
+    }
+    .game-nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .game-nav-link {
+      text-decoration: none;
+      padding: 7px 14px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--card-soft);
+      border: 1px solid var(--border);
+      transition: all 0.15s ease;
+    }
+    .game-nav-link:hover { border-color: var(--primary); color: var(--text); }
+    .game-nav-link.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+  </style>
+</head>
+<body class="stage-1">
+  <div class="container">
+    <nav class="game-switcher" aria-label="游戏切换">
+      <div class="game-nav-links">
+        <a class="game-nav-link" href="./index.html">🏠 同居小窝大作战</a>
+        <a class="game-nav-link active" href="./tipsy.html">🍸 酒桌破冰到暧昧 · 真心话大冒险</a>
+      </div>
+      <span style="font-size:12px;color:var(--muted);">双场景互动合集 · 手机/电脑打开即玩</span>
+    </nav>
+    <!-- HEADER -->
+    <header class="card">
+      <div class="row">
+        <div style="display:flex;align-items:center;gap:11px;">
+          <div style="width:42px;height:42px;border-radius:13px;background:var(--primary);color:var(--primary-fg);display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:0 4px 14px rgba(0,0,0,0.3);">🍸</div>
+          <div>
+            <div style="font-size:18px;font-weight:800;letter-spacing:0.3px;">微醺局 · 破冰到暧昧</div>
+            <div style="font-size:12px;color:var(--muted);">酒桌真心话大冒险 · 2~8人双人约会 / 聚会皆可</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button id="auto-heat-btn" class="btn" onclick="toggleAutoHeat()">🔥 自动升温：开</button>
+          <button id="sound-btn" class="btn" onclick="toggleSound()">🔊 音效开</button>
+          <button class="btn" onclick="openHelpModal()">📖 规则</button>
+          <button class="btn btn-primary" onclick="openPlayersModal()">👥 玩家设置</button>
+        </div>
+      </div>
+
+      <!-- 4-STAGE PROGRESSION -->
+      <div class="stage-grid">
+        <button id="st-btn-1" class="stage-pill" onclick="setStage(1)">
+          <div class="st-title"><span>🧊 礼貌破冰</span><span style="font-size:11px;">Lv.1</span></div>
+          <div class="st-sub">轻松反差 · 不尬聊</div>
+        </button>
+        <button id="st-btn-2" class="stage-pill" onclick="setStage(2)">
+          <div class="st-title"><span>✨ 微妙试探</span><span style="font-size:11px;">Lv.2</span></div>
+          <div class="st-sub">心动信号 · 轻度互动</div>
+        </button>
+        <button id="st-btn-3" class="stage-pill" onclick="setStage(3)">
+          <div class="st-title"><span>🥂 暧昧拉扯</span><span style="font-size:11px;">Lv.3</span></div>
+          <div class="st-sub">对视耳语 · 心跳加速</div>
+        </button>
+        <button id="st-btn-4" class="stage-pill" onclick="setStage(4)">
+          <div class="st-title"><span>🔥 微醺上头</span><span style="font-size:11px;">Lv.4</span></div>
+          <div class="st-sub">贴身试炼 · 大胆坦白</div>
+        </button>
+      </div>
+      <div class="row" style="margin-top:8px;font-size:12px;color:var(--muted);">
+        <span id="heat-status-text">当前氛围：Lv.1 礼貌破冰（再玩 5 轮自动升温）</span>
+        <span id="table-stats-text">第 0 轮 · 桌上已喝 0 杯 🍷</span>
+      </div>
+      <div class="heat-track"><div id="heat-fill" class="heat-fill" style="width:0%;"></div></div>
+
+      <!-- PLAYERS STRIP -->
+      <div id="players-strip" class="players-strip"></div>
+    </header>
+
+    <!-- MAIN ARENA -->
+    <section class="main-grid">
+      <!-- LEFT: SPIN THE BOTTLE & TABLE -->
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="row">
+          <div>
+            <div style="font-size:15px;font-weight:700;">🍾 酒桌转瓶点将</div>
+            <div style="font-size:12px;color:var(--muted);">瓶口指「执行人」，瓶尾指「搭档」；也可直接点头像切换</div>
+          </div>
+        </div>
+
+        <div class="table-arena" id="table-arena">
+          <div class="table-ring"></div>
+          <div class="bottle-wrap" onclick="spinBottle()" title="点击转动酒瓶">
+            <svg id="bottle-svg" viewBox="0 0 120 120">
+              <!-- Bottle pointing UP (0 deg = 12 o'clock) -->
+              <defs>
+                <linearGradient id="bottleGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#065f46" />
+                  <stop offset="45%" stop-color="#10b981" />
+                  <stop offset="100%" stop-color="#064e3b" />
+                </linearGradient>
+              </defs>
+              <!-- Foil cap / Neck (Head = Actor) -->
+              <rect x="54" y="8" width="12" height="10" rx="2" fill="#f59e0b" />
+              <path d="M55 18 L65 18 L67 38 L76 50 L76 102 Q76 109 69 109 L51 109 Q44 109 44 102 L44 50 L53 38 Z" fill="url(#bottleGrad)" stroke="#a7f3d0" stroke-opacity="0.45" stroke-width="1.5" />
+              <!-- Label -->
+              <rect x="48" y="58" width="24" height="32" rx="3" fill="#fef3c7" opacity="0.92" />
+              <text x="60" y="71" font-size="7" font-weight="800" fill="#78350f" text-anchor="middle">TIPSY</text>
+              <text x="60" y="82" font-size="8" font-weight="800" fill="#be123c" text-anchor="middle">♥</text>
+              <!-- Pointer tip highlight -->
+              <polygon points="60,2 55,10 65,10" fill="#fbbf24" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="soft-box" style="padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div style="font-size:12px;">
+            <div>🎯 执行人：<strong id="actor-label" style="color:var(--primary);">—</strong></div>
+            <div style="margin-top:2px;color:var(--muted);">🤝 搭档对象：<strong id="partner-label" style="color:#c4b5fd;">—</strong></div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="spin-btn" class="btn btn-primary" onclick="spinBottle()">🍾 转酒瓶</button>
+            <button class="btn" onclick="nextTurnPlayer()" title="按座位顺序轮流">👉 下一位</button>
+            <button class="btn" onclick="randomPickPair()" title="瞬间随机选两人">🎲 秒抽</button>
+          </div>
+        </div>
+
+        <!-- LIVE LOG -->
+        <div>
+          <div class="row" style="margin-bottom:6px;">
+            <span style="font-size:12px;font-weight:700;color:var(--muted);">📜 酒桌实况</span>
+            <button class="btn" style="padding:2px 8px;font-size:11px;" onclick="resetDrinksAndRounds()">重置杯数</button>
+          </div>
+          <div id="table-log" style="font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px;max-height:110px;overflow-y:auto;">
+            <div>🍸 酒已满上，选好模式开局吧！</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: TRUTH / DARE / GROUP DECK -->
+      <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="row" style="padding-bottom:10px;border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-size:16px;font-weight:800;">🃏 发牌区 · 真心话大冒险</div>
+            <div style="font-size:12px;color:var(--muted);">不想答或不敢做？自罚喝一杯即可跳过</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button id="manage-custom-btn" class="btn" onclick="openManageCustomModal()">📚 自定义(0)</button>
+            <button class="btn" onclick="openAddCustomModal()">+ 加题目</button>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+          <button class="btn" style="padding:11px 6px;" onclick="drawCard('truth')">💬 真心话</button>
+          <button class="btn btn-primary" style="padding:11px 6px;" onclick="drawCard('dare')">🔥 大冒险</button>
+          <button class="btn" style="padding:11px 6px;" onclick="drawCard('any')">🎲 盲抽</button>
+          <button class="btn" style="padding:11px 6px;border-color:#a78bfa;color:#ddd6fe;" onclick="drawCard('group')">🍻 全场牌</button>
+        </div>
+
+        <div id="card-stage" class="card-display">
+          <div style="margin:auto;text-align:center;padding:24px 8px;">
+            <div style="font-size:32px;">🥂</div>
+            <div style="font-size:15px;font-weight:700;margin-top:8px;">先转酒瓶或直接点击上方发牌！</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">建议从「🧊 Lv.1 礼貌破冰」开始，系统会自动把气氛推向微醺暧昧</div>
+          </div>
+        </div>
+
+        <!-- QUICK BAR ICEBREAKER TOOLS -->
+        <div class="soft-box" style="padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <div style="font-size:12px;color:var(--muted);">
+            <strong style="color:var(--text);">🍻 气氛助燃小道具：</strong>
+            快速发起全桌碰杯、换搭档或临时加酒令
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn" style="padding:6px 10px;font-size:12px;" onclick="toastEveryone()">🥂 全场碰杯 (+1口)</button>
+            <button class="btn" style="padding:6px 10px;font-size:12px;" onclick="swapPartner()">🤝 换个搭档</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal-backdrop" class="modal-bg hidden">
+    <div class="modal pop">
+      <div class="row">
+        <span id="modal-title" style="font-size:15px;font-weight:700;">设置</span>
+        <button class="btn" style="padding:4px 10px;" onclick="closeModal()">✕</button>
+      </div>
+      <div id="modal-body" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'tipsy_truth_dare_bar_v1';
+    const AVATARS = ['🦊', '🐱', '🐰', '🦁', '🐼', '🍸', '🍷', '🌹', '🦋', '🐺', '🧸', '✨'];
+
+    const STAGE_META = {
+      1: { name: 'Lv.1 礼貌破冰', desc: '轻松好玩 · 快速熟络', drinkLabel: '自罚半杯跳过' },
+      2: { name: 'Lv.2 微妙试探', desc: '心动信号 · 轻度接触', drinkLabel: '自罚一杯跳过' },
+      3: { name: 'Lv.3 暧昧拉扯', desc: '眼神耳语 · 心跳升温', drinkLabel: '认怂喝一杯' },
+      4: { name: 'Lv.4 微醺上头', desc: '贴身挑战 · 大胆坦白', drinkLabel: '认怂喝一大口' }
+    };
+
+    const DECK = {
+      1: {
+        truth: [
+          '说说你在场第一眼看过去，觉得谁给你的反差感最大、或者最像“酒量深不可测”的人？',
+          '手机相册里最近保存的一张搞笑或社死照片/截图是什么内容？（可以口头坦白）',
+          '你喝醉或者微醺之后，最常见的一个反应是什么？（话多 / 笑不停 / 变粘人 / 秒睡）',
+          '在场有没有哪位，你原本以为很高冷或不好接近，结果聊起来完全不是那么回事？',
+          '分享一个你人生中“最离谱但现在想起来很好笑”的醉酒或熬夜经历。',
+          '如果今晚必须选在场一个人带你去吃宵夜，你会选谁？想吃什么？',
+          '你平时交朋友或者对一个人有好感时，最看重对方的哪一个小细节？',
+          '老实交代，今天出门来这个局之前，你有偷偷期待过发生点什么吗？'
+        ],
+        dare: [
+          '和 {partner} 用完全不同的左手（非惯用手）碰杯，并各自用 3 个词夸夸对方的穿搭或气色。',
+          '站起来用播音腔（或霸总腔）念出面前杯子/纸巾盒上的一段话，全场不许笑场。',
+          '和 {partner} 猜拳三局两胜，输的人把自己的微信头像/状态描述成一句土味情话念出来。',
+          '给 {partner} 倒满一杯水或酒，顺便用一句话真诚地夸赞对方一个你刚刚注意到的优点。',
+          '闭眼单脚站立 10 秒钟同时念出 1 到 10 的倒数，晃倒了就自觉喝半杯。',
+          '用手机给通讯录第 5 个人（或群里）发一句“在干嘛，突然想你了”——或者认罚喝一口！',
+          '和 {partner} 击掌后改用眼神对视 8 秒，谁先笑出来谁喝一口。',
+          '模仿现场任意一个人的口头禅或坐姿，让大家猜你在学谁，猜不中喝一口。'
+        ]
+      },
+      2: {
+        truth: [
+          '说实话，异性（或你心仪类型）身上哪个不起眼的小动作，会瞬间让你心里动一下？（比如挽袖子/撩头发/低头笑）',
+          '在场的人里，谁的气质或声音最接近你平时会有点好感的类型？',
+          '你上一次对一个人产生“好想再多了解 TA 一点”的念头，大概是什么时候？',
+          '如果和有好感的人一起喝酒，你会主动找机会坐近一点，还是假装淡定等对方靠近？',
+          '你谈过或暧昧过的对象里，对方做过最让你心动的一件小事是什么？',
+          '现在在座的各位里，如果只能选一位交换今天的微信置顶一天，你会选谁？',
+          '喝酒之后你的胆子会变大吗？有没有哪句话是你清醒时绝对不敢说的？',
+          '坦白说，如果今晚 {partner} 主动约你散步吹风，你会答应还是会矜持一下？'
+        ],
+        dare: [
+          '和 {partner} 换个位置坐在一起，接下来的 2 轮聊天必须肩膀挨着肩膀。',
+          '伸出右手手腕给 {partner} 闻一下你身上的香水/沐浴露味道，让 TA 用一个形容词评价。',
+          '请 {partner} 看着你的眼睛 12 秒，期间你必须认真说出 TA 今天最吸引人的一个地方。',
+          '和 {partner} 交叉手臂喝一次“友情/试探交杯酒”（或者喝同一口饮料）。',
+          '让 {partner} 帮你在手背上用笔（或手指）画一个图案，你闭着眼猜是什么，猜错喝一口。',
+          '凑近 {partner} 身边 10 厘米的距离保持 10 秒，两个人同时说“今晚月色真美”。',
+          '把你的手机交给 {partner} 看最近听的三首歌，作为交换你问 TA 一个关于感情的小问题。',
+          '轻轻帮 {partner} 整理一下衣领、袖口或一缕头发，动作要慢，保持微笑。'
+        ]
+      },
+      3: {
+        truth: [
+          '别躲了：今晚在座的这些人里，单看外表和气质，谁最容易让你擦出暧昧火花？',
+          '如果是你喜欢的人喝微醺了靠在你肩上，你第一反应是把 TA 送回家，还是先偷偷抱一会儿？',
+          '你对“从酒桌朋友变成暧昧对象”这件事，内心接受度是多少？（1~10 分，说说理由）',
+          '坦白一个只有你很熟的人才懂的“心动开关”：别人怎么做会让你彻底防线松动？',
+          '此时此刻，现场有没有某个人的眼神让你觉得有点躲不开、或者有点心虚？',
+          '如果在 KTV 或酒吧包厢里只剩你和 {partner} 两个人，你猜谁会先打破沉默？会怎么打破？',
+          '你觉得接吻之前最撩人的瞬间是什么？（对视停顿 / 扶腰 / 擦嘴角 / 凑近呼吸）',
+          '在场如果要选一个人模拟演一场“喝醉后的告白”，你希望对方是谁？'
+        ],
+        dare: [
+          '和 {partner} 额头轻抵（或距离不超过 5 厘米）深情对视 15 秒，不许笑也不许先躲开！',
+          '凑到 {partner} 耳边，用只有两个人听得到的气声说一句真实或半真半假的撩人情话（15 秒）。',
+          '牵起 {partner} 的手，十指相扣放在桌面上 20 秒，感受一下对方的掌心温度与脉搏。',
+          '用纸巾或指腹，温柔地帮 {partner} 轻轻擦一下嘴角（假装有酒渍），同时直视 TA 的眼睛 5 秒。',
+          '让 {partner} 闭上眼睛，你把嘴唇或鼻尖贴近 TA 脸颊 2 厘米停住 10 秒，让 TA 猜你停在哪里。',
+          '用手指沿着 {partner} 的手心、手腕内侧轻轻划过 15 秒，如果对方心跳加速或缩手就算你赢。',
+          '当着大家的面给 {partner} 一个 15 秒的正面温暖拥抱，下巴轻搭在对方肩窝上。',
+          '把你手里这杯酒（或水）先喝一口，然后把杯子递给 {partner} 从同一侧边缘喝一口。'
+        ]
+      },
+      4: {
+        truth: [
+          '微醺实话：如果今晚酒局散场后时间还早，你愿不愿意和 {partner} 单独去续摊或压马路？',
+          '你身体最敏感、平时被别人轻轻碰一下或吹气就会瞬间起鸡皮疙瘩的部位是哪里？',
+          '老实交代，今晚到目前为止，你有没有偷偷盯过在场某个人的嘴唇或锁骨超过 3 秒？',
+          '在暧昧期里，你最受不了对方用什么招数挑逗你？（咬耳朵 / 扣十指 / 低声叫名字 / 摸头杀）',
+          '如果现在必须和在场某个人交换一个 10 秒钟的晚安吻（脸颊或嘴角），你心里第一顺位是谁？',
+          '你做过最大胆、或者最像电影情节的一次微醺暧昧经历是什么？',
+          '如果 {partner} 现在贴在你耳边问“今晚不想太早回去行不行”，你会怎么回答？',
+          '说出此时此刻你内心最想对 {partner} 做、但平时碍于面子不敢做的一件事。'
+        ],
+        dare: [
+          '由 {partner} 靠坐在椅子上，你俯身撑在 TA 身侧或单膝蹲下，近距离对视挑逗 20 秒。',
+          '对着 {partner} 的耳垂和颈侧轻轻吹一口温热的气，再低声喊一遍 TA 的名字（15 秒）。',
+          '在 {partner} 的手腕内侧、侧颈或锁骨边缘（对方允许的位置）轻轻印下一个吻，或用唇轻贴 5 秒。',
+          '让 {partner} 坐在你腿上（或极贴近地靠在你怀里），保持拥抱贴耳呼吸 20 秒不许说话。',
+          '用嘴唇轻叼起一颗糖/水果（或含一口水/酒），与 {partner} 近距离配合完成嘴边传递。',
+          '闭上眼睛，接下来的 20 秒完全交由 {partner} 用指尖轻抚你的脸颊、下巴与后颈。',
+          '和 {partner} 鼻尖碰鼻尖停留 15 秒，期间由双方自由决定最后 3 秒要不要更近一步。',
+          '把 {partner} 的双手举起十指紧扣按在椅背或桌边 15 秒，用眼神告诉 TA 接下来的主权归你。'
+        ]
+      }
+    };
+
+    const GROUP_CARDS = [
+      { stage: 1, text: '🍻 全桌指认：倒数 3-2-1，所有人同时指向“今天看起来最让人想靠近/颜值最高”的人！被指最多的人受宠若惊喝半杯，或者指定一人陪喝！' },
+      { stage: 1, text: '🍺 从来没有（破冰版）：轮流说一件“我从来没有在暧昧期主动发过深夜语音”，做过的人自觉喝一口！' },
+      { stage: 2, text: '✨ 禁语酒令：接下来的 3 轮内，全桌任何人说出“我”或“喝”字，被抓到一次喝一口！' },
+      { stage: 2, text: '🥂 心动投票：所有人闭眼 5 秒，然后用手指指向你觉得今天“最容易让人心动”的人（不能指自己），得票最高者和票数第二者碰杯同饮！' },
+      { stage: 3, text: '💞 暧昧二选一：全场轮流回答“更吃温柔直球还是欲擒故纵？”，少数派互相碰杯，并各自夸对方一句！' },
+      { stage: 3, text: '🔥 眼神传染：由当前执行人挑选一个眼神信号，接下来 2 轮里只能用眼神和微笑对某个心动对象放电，被发现的人喝半杯。' },
+      { stage: 4, text: '💋 从来没有（微醺版）：说一件“我从来没有在喝酒后亲过本来只是朋友的人”，有故事的自觉喝一杯！' },
+      { stage: 4, text: '🍷 国王令微醺版：当前执行人成为 1 分钟“酒桌国王”，可以指定任意两个人完成一个 10 秒的贴近对视或拥抱！' }
+    ];
+
+    const DEFAULT_STATE = {
+      stage: 1,
+      autoHeat: true,
+      rounds: 0,
+      players: [
+        { name: '阿澈', avatar: '🦊', drinks: 0 },
+        { name: '晚晚', avatar: '🐱', drinks: 0 },
+        { name: '林深', avatar: '🦁', drinks: 0 },
+        { name: '知夏', avatar: '🌹', drinks: 0 }
+      ],
+      actorIdx: 0,
+      partnerIdx: 1,
+      customCards: []
+    };
+
+    let state = (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          players: Array.isArray(parsed.players) && parsed.players.length >= 2 ? parsed.players : structuredClone(DEFAULT_STATE.players),
+          customCards: Array.isArray(parsed.customCards) ? parsed.customCards : []
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    })();
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    // Audio
+    let soundEnabled = true;
+    let audioCtx = null;
+    function playTone(freq, dur = 0.08, type = 'sine', vol = 0.08) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + dur);
+      } catch {}
+    }
+    function playClink() {
+      playTone(1046.5, 0.09, 'triangle', 0.1);
+      setTimeout(() => playTone(1318.5, 0.14, 'triangle', 0.09), 70);
+    }
+    function playChime() {
+      playTone(523.25, 0.09, 'triangle', 0.09);
+      setTimeout(() => playTone(659.25, 0.09, 'triangle', 0.09), 85);
+      setTimeout(() => playTone(783.99, 0.2, 'triangle', 0.11), 170);
+    }
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-btn').textContent = soundEnabled ? '🔊 音效开' : '🔇 已静音';
+      if (soundEnabled) playTone(600, 0.06);
+    }
+
+    function escHtml(s) {
+      return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    function ensureIndices() {
+      const n = state.players.length;
+      if (state.actorIdx >= n || state.actorIdx < 0) state.actorIdx = 0;
+      if (state.partnerIdx >= n || state.partnerIdx < 0 || state.partnerIdx === state.actorIdx) {
+        state.partnerIdx = (state.actorIdx + 1) % n;
+      }
+    }
+
+    function setStage(lv) {
+      state.stage = lv;
+      saveState();
+      renderStageUI();
+      if (activeCard) renderActiveCard();
+      playTone(400 + lv * 80, 0.07);
+    }
+    function toggleAutoHeat() {
+      state.autoHeat = !state.autoHeat;
+      saveState();
+      renderStageUI();
+      playTone(520, 0.06);
+    }
+    function renderStageUI() {
+      document.body.className = `stage-${state.stage}`;
+      [1, 2, 3, 4].forEach(lv => {
+        document.getElementById(`st-btn-${lv}`).classList.toggle('active', state.stage === lv);
+      });
+      document.getElementById('auto-heat-btn').textContent = `🔥 自动升温：${state.autoHeat ? '开' : '关'}`;
+      const meta = STAGE_META[state.stage];
+      const totalDrinks = state.players.reduce((sum, p) => sum + (p.drinks || 0), 0);
+      const stepInStage = state.rounds % 5;
+      const remain = 5 - stepInStage;
+      document.getElementById('heat-status-text').textContent = state.stage < 4
+        ? `当前氛围：${meta.name}（${state.autoHeat ? `再玩 ${remain} 轮自动升温` : '手动控温中'}）`
+        : `当前氛围：${meta.name}（已达最高微醺热度 🔥）`;
+      document.getElementById('table-stats-text').textContent = `第 ${state.rounds} 轮 · 桌上已喝 ${totalDrinks} 杯 🍷`;
+      const fillPct = state.stage >= 4 ? 100 : (stepInStage / 5) * 100;
+      document.getElementById('heat-fill').style.width = `${fillPct}%`;
+      document.getElementById('manage-custom-btn').textContent = `📚 自定义(${state.customCards.length})`;
+    }
+
+    function renderPlayersAndTable() {
+      ensureIndices();
+      const strip = document.getElementById('players-strip');
+      strip.innerHTML = state.players.map((p, i) => {
+        const isActor = i === state.actorIdx;
+        const isPartner = i === state.partnerIdx;
+        return `
+          <div class="player-chip ${isActor ? 'actor' : ''} ${isPartner ? 'partner' : ''}" onclick="selectSeatPlayer(${i})" title="点此设为本轮执行人">
+            <div class="row" style="gap:6px;">
+              <span style="font-size:13px;font-weight:700;white-space:nowrap;">${escHtml(p.avatar)} ${escHtml(p.name)}</span>
+              ${isActor ? `<span class="chip-badge badge-actor">执行</span>` : isPartner ? `<span class="chip-badge badge-partner">搭档</span>` : ''}
+            </div>
+            <div class="row" style="gap:6px;">
+              <span style="font-size:12px;color:var(--muted);">🍷 ${p.drinks || 0} 杯</span>
+              <button class="btn" style="padding:2px 7px;font-size:11px;" onclick="event.stopPropagation(); addDrink(${i}, 1)">+1杯</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render circular bar table seats
+      const arena = document.getElementById('table-arena');
+      arena.querySelectorAll('.seat-node').forEach(n => n.remove());
+      const n = state.players.length;
+      const radius = 114;
+      const cx = 150, cy = 150;
+      state.players.forEach((p, i) => {
+        const angle = -Math.PI / 2 + (i * 2 * Math.PI) / n;
+        const x = cx + radius * Math.cos(angle);
+        const y = cy + radius * Math.sin(angle);
+        const node = document.createElement('div');
+        node.className = 'seat-node' + (i === state.actorIdx ? ' is-actor' : '') + (i === state.partnerIdx ? ' is-partner' : '');
+        node.style.left = `${x}px`;
+        node.style.top = `${y}px`;
+        node.onclick = () => selectSeatPlayer(i);
+        node.innerHTML = `
+          <div class="seat-bubble">${escHtml(p.avatar)}</div>
+          <div class="seat-name">${escHtml(p.name)}</div>
+        `;
+        arena.appendChild(node);
+      });
+
+      const actor = state.players[state.actorIdx];
+      const partner = state.players[state.partnerIdx];
+      document.getElementById('actor-label').textContent = `${actor.avatar} ${actor.name}`;
+      document.getElementById('partner-label').textContent = `${partner.avatar} ${partner.name}`;
+    }
+
+    function selectSeatPlayer(idx) {
+      if (bottleSpinning) return;
+      if (idx === state.actorIdx) return;
+      if (idx === state.partnerIdx) {
+        // Swap actor and partner cleanly
+        const oldActor = state.actorIdx;
+        state.actorIdx = idx;
+        state.partnerIdx = oldActor;
+      } else {
+        state.actorIdx = idx;
+        if (state.partnerIdx === state.actorIdx) {
+          state.partnerIdx = (idx + 1) % state.players.length;
+        }
+      }
+      saveState();
+      renderPlayersAndTable();
+      if (activeCard) renderActiveCard();
+      playTone(540, 0.05);
+    }
+
+    function swapPartner() {
+      const n = state.players.length;
+      if (n <= 2) return;
+      let next = (state.partnerIdx + 1) % n;
+      if (next === state.actorIdx) next = (next + 1) % n;
+      state.partnerIdx = next;
+      saveState();
+      renderPlayersAndTable();
+      if (activeCard) renderActiveCard();
+      playTone(580, 0.05);
+    }
+
+    function addDrink(idx, delta) {
+      state.players[idx].drinks = Math.max(0, (state.players[idx].drinks || 0) + delta);
+      saveState();
+      renderPlayersAndTable();
+      renderStageUI();
+      playClink();
+      appendLog(`🍷 ${state.players[idx].avatar} ${state.players[idx].name} 喝了一杯（累计 ${state.players[idx].drinks} 杯）`);
+    }
+
+    function toastEveryone() {
+      state.players.forEach(p => { p.drinks = (p.drinks || 0) + 1; });
+      saveState();
+      renderPlayersAndTable();
+      renderStageUI();
+      playClink();
+      appendLog(`🥂 全场起立碰杯！每个人微醺进度 +1 杯！`);
+    }
+
+    function appendLog(msg) {
+      const box = document.getElementById('table-log');
+      const div = document.createElement('div');
+      div.textContent = msg;
+      box.prepend(div);
+      while (box.children.length > 14) box.removeChild(box.lastChild);
+    }
+
+    function resetDrinksAndRounds() {
+      state.players.forEach(p => p.drinks = 0);
+      state.rounds = 0;
+      saveState();
+      renderPlayersAndTable();
+      renderStageUI();
+      document.getElementById('table-log').innerHTML = '<div>🍸 杯数已清零，重新开喝！</div>';
+    }
+
+    // Spin the Bottle
+    let bottleRotation = 0;
+    let bottleSpinning = false;
+    function spinBottle() {
+      if (bottleSpinning) return;
+      bottleSpinning = true;
+      document.getElementById('spin-btn').disabled = true;
+      const n = state.players.length;
+      const targetIdx = Math.floor(Math.random() * n);
+      const seatDeg = (targetIdx * 360) / n;
+      const jitter = (Math.random() - 0.5) * Math.min(24, 180 / n);
+      const extraSpins = (4 + Math.floor(Math.random() * 3)) * 360;
+      const currentMod = ((bottleRotation % 360) + 360) % 360;
+      const targetMod = ((seatDeg + jitter) % 360 + 360) % 360;
+      let delta = targetMod - currentMod;
+      if (delta < 0) delta += 360;
+      bottleRotation += extraSpins + delta;
+
+      document.getElementById('bottle-svg').style.transform = `rotate(${bottleRotation}deg)`;
+      let ticks = 0;
+      const t = setInterval(() => {
+        playTone(680 - ticks * 16, 0.03, 'triangle', 0.04);
+        if (++ticks >= 14) clearInterval(t);
+      }, 170);
+
+      setTimeout(() => {
+        state.actorIdx = targetIdx;
+        // Partner = opposite seat (for 2 players, the other one; for N players, +floor(N/2))
+        let opposite = (targetIdx + Math.floor(n / 2)) % n;
+        if (opposite === targetIdx) opposite = (targetIdx + 1) % n;
+        state.partnerIdx = opposite;
+        saveState();
+        renderPlayersAndTable();
+        if (activeCard) renderActiveCard();
+        playClink();
+        bottleSpinning = false;
+        document.getElementById('spin-btn').disabled = false;
+        const actor = state.players[state.actorIdx];
+        const partner = state.players[state.partnerIdx];
+        appendLog(`🍾 酒瓶停在 ${actor.avatar} ${actor.name}（搭档：${partner.avatar} ${partner.name}）`);
+      }, 3150);
+    }
+
+    function nextTurnPlayer() {
+      if (bottleSpinning) return;
+      const n = state.players.length;
+      state.actorIdx = (state.actorIdx + 1) % n;
+      state.partnerIdx = (state.actorIdx + Math.max(1, Math.floor(n / 2))) % n;
+      if (state.partnerIdx === state.actorIdx) state.partnerIdx = (state.actorIdx + 1) % n;
+      const deg = (state.actorIdx * 360) / n;
+      bottleRotation = Math.round(bottleRotation / 360) * 360 + deg;
+      document.getElementById('bottle-svg').style.transform = `rotate(${bottleRotation}deg)`;
+      saveState();
+      renderPlayersAndTable();
+      if (activeCard) renderActiveCard();
+      playTone(500, 0.06);
+    }
+
+    function randomPickPair() {
+      if (bottleSpinning) return;
+      const n = state.players.length;
+      const a = Math.floor(Math.random() * n);
+      let b = Math.floor(Math.random() * n);
+      while (b === a) b = Math.floor(Math.random() * n);
+      state.actorIdx = a;
+      state.partnerIdx = b;
+      const deg = (a * 360) / n;
+      bottleRotation = Math.round(bottleRotation / 360) * 360 + deg;
+      document.getElementById('bottle-svg').style.transform = `rotate(${bottleRotation}deg)`;
+      saveState();
+      renderPlayersAndTable();
+      if (activeCard) renderActiveCard();
+      playChime();
+    }
+
+    // Cards & Timer
+    let activeCard = null;
+    const usedKeys = new Set();
+    let cardTimerInterval = null, cardTimerTarget = 0, cardTimerLeft = 0;
+
+    function clearCardTimer() {
+      if (cardTimerInterval) { clearInterval(cardTimerInterval); cardTimerInterval = null; }
+    }
+
+    function drawCard(kind) {
+      clearCardTimer();
+      const lv = state.stage;
+      if (kind === 'group') {
+        const gPool = GROUP_CARDS.filter(g => g.stage <= lv);
+        const pick = gPool[Math.floor(Math.random() * gPool.length)] || GROUP_CARDS[0];
+        activeCard = { type: 'group', stage: lv, text: pick.text };
+        playTone(620, 0.08, 'triangle');
+        renderActiveCard();
+        return;
+      }
+      const chosenType = kind === 'any' ? (Math.random() < 0.5 ? 'truth' : 'dare') : kind;
+      const customPool = state.customCards.filter(c => c.stage === lv && c.type === chosenType);
+      const builtIn = (DECK[lv]?.[chosenType] || []).map(text => ({ stage: lv, type: chosenType, text }));
+      const pool = [...customPool, ...builtIn];
+      if (!pool.length) return;
+
+      for (let i = 0; i < 24; i++) {
+        const cand = pool[Math.floor(Math.random() * pool.length)];
+        const key = `${lv}-${chosenType}-${cand.text}`;
+        if (!usedKeys.has(key) || i === 23) {
+          if (usedKeys.size > 32) usedKeys.clear();
+          usedKeys.add(key);
+          activeCard = cand;
+          break;
+        }
+      }
+      playTone(chosenType === 'dare' ? 580 : 480, 0.08, 'triangle');
+      renderActiveCard();
+    }
+
+    function formatCardText(rawText) {
+      const partner = state.players[state.partnerIdx] || state.players[0];
+      return rawText.replace(/\{partner\}/g, `「${partner.avatar} ${partner.name}」`);
+    }
+
+    function renderActiveCard() {
+      const box = document.getElementById('card-stage');
+      if (!activeCard) return;
+      const actor = state.players[state.actorIdx];
+      const partner = state.players[state.partnerIdx];
+      const meta = STAGE_META[activeCard.stage || state.stage];
+      const finalText = formatCardText(activeCard.text);
+      const m = finalText.match(/(\d+)\s*秒/);
+      const hasTimer = !!m;
+      if (hasTimer) { cardTimerTarget = parseInt(m[1], 10); cardTimerLeft = cardTimerTarget; }
+
+      const typeLabel = activeCard.type === 'truth' ? '💬 真心话' : activeCard.type === 'dare' ? '🔥 大冒险' : '🍻 全场起哄牌';
+      const usesPartner = activeCard.text.includes('{partner}');
+
+      box.innerHTML = `
+        <div class="pop" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="row">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <span style="padding:3px 10px;border-radius:999px;background:var(--card-soft);border:1px solid var(--border);font-size:12px;font-weight:700;color:var(--primary);">${meta.name}</span>
+              <span style="padding:3px 10px;border-radius:999px;border:1px solid var(--border);font-size:12px;font-weight:700;">${typeLabel}</span>
+            </div>
+            ${activeCard.type !== 'group' ? `<span style="font-size:12px;color:var(--muted);">执行：${escHtml(actor.avatar)} <b>${escHtml(actor.name)}</b></span>` : `<span style="font-size:12px;color:var(--muted);">发起：${escHtml(actor.avatar)} ${escHtml(actor.name)}</span>`}
+          </div>
+
+          ${usesPartner ? `<div style="font-size:12px;color:#c4b5fd;">🤝 互动搭档：${escHtml(partner.avatar)} <b>${escHtml(partner.name)}</b></div>` : ''}
+
+          <div style="font-size:17px;font-weight:700;line-height:1.6;padding:6px 0;">${escHtml(finalText)}</div>
+
+          ${hasTimer ? `
+            <div class="soft-box row" style="padding:9px 12px;">
+              <span id="card-timer-display" style="font-size:13px;font-weight:700;color:var(--primary);">⏱️ 心跳倒计时：${cardTimerLeft} 秒</span>
+              <button id="card-timer-btn" class="btn btn-primary" style="padding:5px 12px;font-size:12px;" onclick="toggleCardTimer()">开始计时</button>
+            </div>
+          ` : ''}
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:4px;">
+            <button class="btn btn-primary" onclick="finishRound(false)">✅ 坦诚/完成过关</button>
+            ${activeCard.type !== 'group' ? `<button class="btn" style="border-color:var(--danger);color:var(--danger);" onclick="finishRound(true)">🍷 ${meta.drinkLabel} (+1杯)</button>` : ''}
+            <button class="btn" onclick="drawCard('${activeCard.type}')">🔄 换一张</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleCardTimer() {
+      const display = document.getElementById('card-timer-display');
+      const btn = document.getElementById('card-timer-btn');
+      if (!display || !btn) return;
+      if (cardTimerInterval) { clearCardTimer(); btn.textContent = '继续'; return; }
+      if (cardTimerLeft <= 0) cardTimerLeft = cardTimerTarget;
+      btn.textContent = '暂停';
+      playTone(540, 0.06);
+      cardTimerInterval = setInterval(() => {
+        cardTimerLeft--;
+        if (cardTimerLeft <= 0) {
+          clearCardTimer();
+          display.textContent = '🔔 时间到！干杯收尾~';
+          btn.textContent = '重来';
+          playChime();
+        } else {
+          display.textContent = `⏱️ 剩余 ${cardTimerLeft} 秒`;
+          if (cardTimerLeft <= 3) playTone(720, 0.05, 'sine', 0.06);
+        }
+      }, 1000);
+    }
+
+    function finishRound(drankPenalty) {
+      clearCardTimer();
+      const actor = state.players[state.actorIdx];
+      if (drankPenalty) {
+        actor.drinks = (actor.drinks || 0) + 1;
+        playClink();
+        appendLog(`🍷 ${actor.avatar} ${actor.name} 认怂自罚 1 杯跳过！`);
+      } else {
+        playChime();
+        appendLog(`✅ ${actor.avatar} ${actor.name} 顺利完成 ${STAGE_META[state.stage].name} 挑战`);
+      }
+
+      state.rounds = (state.rounds || 0) + 1;
+      let upgraded = false;
+      if (state.autoHeat && state.rounds % 5 === 0 && state.stage < 4) {
+        state.stage++;
+        upgraded = true;
+      }
+
+      // Advance turn to next player subtly or prompt spin
+      state.actorIdx = (state.actorIdx + 1) % state.players.length;
+      state.partnerIdx = (state.actorIdx + Math.max(1, Math.floor(state.players.length / 2))) % state.players.length;
+      if (state.partnerIdx === state.actorIdx) state.partnerIdx = (state.actorIdx + 1) % state.players.length;
+
+      activeCard = null;
+      saveState();
+      renderStageUI();
+      renderPlayersAndTable();
+
+      const nextActor = state.players[state.actorIdx];
+      document.getElementById('card-stage').innerHTML = `
+        <div class="pop" style="margin:auto;text-align:center;padding:18px 8px;">
+          <div style="font-size:28px;">${upgraded ? '🔥🔥🔥' : drankPenalty ? '🍷🤭' : '✨🥂'}</div>
+          <div style="font-size:15px;font-weight:700;margin-top:6px;">
+            ${drankPenalty ? `${escHtml(actor.name)} 豪爽喝了一杯！` : `${escHtml(actor.name)} 过关成功！`}
+          </div>
+          ${upgraded ? `<div style="margin-top:8px;display:inline-block;padding:4px 12px;border-radius:999px;background:var(--primary);color:var(--primary-fg);font-size:12px;font-weight:700;">氛围自动升温至 ${STAGE_META[state.stage].name}！</div>` : ''}
+          <div style="font-size:12px;color:var(--muted);margin-top:8px;">
+            下一位默认轮到 ${escHtml(nextActor.avatar)} ${escHtml(nextActor.name)}，也可以点左侧「🍾 转酒瓶」重新点人！
+          </div>
+        </div>
+      `;
+    }
+
+    // Modals
+    function openModal(title, html) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = html;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+    function closeModal() { document.getElementById('modal-backdrop').classList.add('hidden'); }
+
+    function openHelpModal() {
+      openModal('📖 微醺局 · 怎么玩最上头', `
+        <div style="font-size:13px;line-height:1.65;display:flex;flex-direction:column;gap:8px;">
+          <div><b>1. 自由人数：</b>点右上角「👥 玩家设置」可一键切换 <b>双人约会 (2人)</b>、<b>4人暧昧局</b> 或自定义 2~8 位玩家。</div>
+          <div><b>2. 转酒瓶点人：</b>点击酒桌中央的酒瓶旋转，瓶口指「执行人」、瓶尾指「搭档对象」（题目里的 <code>{partner}</code> 会自动填入搭档名字）。</div>
+          <div><b>3. 破冰到暧昧：</b>从 <b>Lv.1 礼貌破冰</b> 开始，每完成/跳过 5 轮自动升温到 <b>Lv.2 微妙试探 → Lv.3 暧昧拉扯 → Lv.4 微醺上头</b>，也可以随时手动切换阶段。</div>
+          <div><b>4. 不敢就喝：</b>答不上真心话或不敢做大冒险？点红色「认怂喝一杯」自动记录酒杯数，不冷场也不勉强！</div>
+        </div>
+      `);
+    }
+
+    function openPlayersModal() {
+      const listHtml = state.players.map((p, i) => `
+        <div style="display:flex;gap:6px;align-items:center;">
+          <select id="pl-av-${i}" class="input" style="width:66px;">
+            ${AVATARS.map(a => `<option value="${a}" ${p.avatar===a?'selected':''}>${a}</option>`).join('')}
+          </select>
+          <input id="pl-name-${i}" class="input" maxlength="10" value="${escHtml(p.name)}" />
+          <button class="btn" style="padding:6px 10px;color:var(--danger);" onclick="removePlayerInModal(${i})" ${state.players.length <= 2 ? 'disabled' : ''}>✕</button>
+        </div>
+      `).join('');
+
+      openModal('👥 酒桌玩家管理 (2~8人)', `
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn" style="font-size:12px;" onclick="applyPresetPlayers(2)">🍷 双人暧昧 (2人)</button>
+          <button class="btn" style="font-size:12px;" onclick="applyPresetPlayers(4)">🥂 聚会破冰 (4人)</button>
+          <button class="btn" style="font-size:12px;" onclick="applyPresetPlayers(6)">🍻 狂欢大桌 (6人)</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;">${listHtml}</div>
+        <div class="row" style="padding-top:4px;">
+          <button class="btn" onclick="addPlayerInModal()" ${state.players.length >= 8 ? 'disabled' : ''}>+ 加一位 (${state.players.length}/8)</button>
+          <button class="btn btn-primary" onclick="savePlayersFromModal()">保存名单</button>
+        </div>
+      `);
+    }
+
+    function syncDraftPlayersFromModal() {
+      state.players = state.players.map((p, i) => {
+        const avEl = document.getElementById(`pl-av-${i}`);
+        const nameEl = document.getElementById(`pl-name-${i}`);
+        return {
+          ...p,
+          avatar: avEl ? avEl.value : p.avatar,
+          name: nameEl ? (nameEl.value.trim() || `玩家${i+1}`) : p.name
+        };
+      });
+    }
+    function addPlayerInModal() {
+      syncDraftPlayersFromModal();
+      if (state.players.length >= 8) return;
+      const idx = state.players.length;
+      state.players.push({ name: `朋友${idx + 1}`, avatar: AVATARS[idx % AVATARS.length], drinks: 0 });
+      openPlayersModal();
+    }
+    function removePlayerInModal(idx) {
+      syncDraftPlayersFromModal();
+      if (state.players.length <= 2) return;
+      state.players.splice(idx, 1);
+      ensureIndices();
+      openPlayersModal();
+    }
+    function applyPresetPlayers(count) {
+      const presets = {
+        2: [{ name: '阿澈', avatar: '🦊', drinks: 0 }, { name: '晚晚', avatar: '🐱', drinks: 0 }],
+        4: [{ name: '阿澈', avatar: '🦊', drinks: 0 }, { name: '晚晚', avatar: '🐱', drinks: 0 }, { name: '林深', avatar: '🦁', drinks: 0 }, { name: '知夏', avatar: '🌹', drinks: 0 }],
+        6: [{ name: '阿澈', avatar: '🦊', drinks: 0 }, { name: '晚晚', avatar: '🐱', drinks: 0 }, { name: '林深', avatar: '🦁', drinks: 0 }, { name: '知夏', avatar: '🌹', drinks: 0 }, { name: '小鹿', avatar: '🐰', drinks: 0 }, { name: '星野', avatar: '🍸', drinks: 0 }]
+      };
+      state.players = structuredClone(presets[count]);
+      state.actorIdx = 0; state.partnerIdx = 1;
+      saveState();
+      openPlayersModal();
+      renderPlayersAndTable();
+      renderStageUI();
+    }
+    function savePlayersFromModal() {
+      syncDraftPlayersFromModal();
+      ensureIndices();
+      saveState();
+      closeModal();
+      renderPlayersAndTable();
+      renderStageUI();
+      if (activeCard) renderActiveCard();
+    }
+
+    function openAddCustomModal() {
+      openModal('🃏 添加酒桌专属题目', `
+        <div style="display:flex;gap:8px;">
+          <select id="custom-stage" class="input">
+            <option value="1" ${state.stage===1?'selected':''}>Lv.1 礼貌破冰</option>
+            <option value="2" ${state.stage===2?'selected':''}>Lv.2 微妙试探</option>
+            <option value="3" ${state.stage===3?'selected':''}>Lv.3 暧昧拉扯</option>
+            <option value="4" ${state.stage===4?'selected':''}>Lv.4 微醺上头</option>
+          </select>
+          <select id="custom-type" class="input">
+            <option value="truth">💬 真心话</option>
+            <option value="dare" selected>🔥 大冒险</option>
+          </select>
+        </div>
+        <textarea id="custom-text" class="input" rows="3" placeholder="提示：输入 {partner} 会自动替换成搭档名字，输入“15 秒”会自动弹出倒计时！"></textarea>
+        <div style="text-align:right;"><button class="btn btn-primary" onclick="saveCustomCard()">保存并立即出牌</button></div>
+      `);
+    }
+    function saveCustomCard() {
+      const stage = parseInt(document.getElementById('custom-stage').value, 10) || state.stage;
+      const type = document.getElementById('custom-type').value;
+      const text = document.getElementById('custom-text').value.trim();
+      if (!text) { alert('请先输入题目内容~'); return; }
+      const card = { stage, type, text };
+      state.customCards.unshift(card);
+      state.stage = stage;
+      saveState();
+      closeModal();
+      activeCard = card;
+      renderStageUI();
+      renderActiveCard();
+    }
+    function openManageCustomModal() {
+      const body = state.customCards.length === 0
+        ? `<div style="text-align:center;padding:18px;font-size:13px;color:var(--muted);">还没有自定义题目，点击「+ 加题目」可加入酒桌专属套路！</div>`
+        : `<div style="display:flex;flex-direction:column;gap:8px;max-height:290px;overflow-y:auto;">
+            ${state.customCards.map((c, idx) => `
+              <div class="soft-box row" style="padding:10px;align-items:flex-start;">
+                <div style="font-size:12px;line-height:1.45;flex:1;">
+                  <span style="font-weight:700;color:var(--primary);">Lv.${c.stage} · ${c.type === 'truth' ? '真心话' : '大冒险'}</span>
+                  <div style="margin-top:3px;">${escHtml(c.text)}</div>
+                </div>
+                <button class="btn" style="padding:3px 8px;font-size:11px;color:var(--danger);" onclick="deleteCustomCard(${idx})">删除</button>
+              </div>
+            `).join('')}
+          </div>`;
+      openModal(`📚 自定义酒桌牌库 (${state.customCards.length})`, body);
+    }
+    function deleteCustomCard(idx) {
+      state.customCards.splice(idx, 1);
+      saveState();
+      renderStageUI();
+      openManageCustomModal();
+    }
+
+    // Init
+    renderStageUI();
+    renderPlayersAndTable();
+  </script>
+</body>
+</html>
