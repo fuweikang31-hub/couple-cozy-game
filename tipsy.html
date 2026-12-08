@@ -275,6 +275,43 @@
     }
     .game-nav-link:hover { border-color: var(--primary); color: var(--text); }
     .game-nav-link.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+
+    .bar-tabs { display: flex; gap: 8px; overflow-x: auto; padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--border); }
+    .bar-tab-btn {
+      white-space: nowrap;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .bar-tab-btn:hover { background: var(--card-soft); color: var(--text); }
+    .bar-tab-btn.active { background: var(--primary); color: var(--primary-fg); }
+
+    .shot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+    .shot-cup {
+      padding: 16px 8px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(12, 9, 16, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .shot-cup:hover:not(.opened) { border-color: var(--primary); transform: translateY(-2px); background: var(--card-soft); }
+    .shot-cup.safe { border-color: var(--success); background: rgba(52, 211, 153, 0.1); color: var(--success); cursor: default; }
+    .shot-cup.boom { border-color: var(--danger); background: rgba(251, 113, 133, 0.18); color: var(--danger); cursor: default; }
+    @keyframes pulseBarBomb { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.13); } }
+    .bar-bomb-pulse { display: inline-block; animation: pulseBarBomb 0.52s ease-in-out infinite; }
   </style>
 </head>
 <body class="stage-1">
@@ -331,10 +368,18 @@
 
       <!-- PLAYERS STRIP -->
       <div id="players-strip" class="players-strip"></div>
+
+      <!-- MODE TABS -->
+      <nav class="bar-tabs">
+        <button data-bmode="bottle" class="bar-tab-btn active" onclick="switchBarMode('bottle')">🍾 转瓶 · 真心话大冒险</button>
+        <button data-bmode="bomb" class="bar-tab-btn" onclick="switchBarMode('bomb')">💣 夺命酒桌炸弹</button>
+        <button data-bmode="roulette" class="bar-tab-btn" onclick="switchBarMode('roulette')">🥂 恶魔酒杯 & 7·8·9双骰</button>
+        <button data-bmode="pointing" class="bar-tab-btn" onclick="switchBarMode('pointing')">🤫 从来没有 & 3-2-1指认</button>
+      </nav>
     </header>
 
-    <!-- MAIN ARENA -->
-    <section class="main-grid">
+    <!-- MODE 1: MAIN BOTTLE ARENA -->
+    <section id="mode-bottle" class="bar-mode-panel main-grid">
       <!-- LEFT: SPIN THE BOTTLE & TABLE -->
       <div class="card" style="display:flex;flex-direction:column;gap:12px;">
         <div class="row">
@@ -406,11 +451,12 @@
           </div>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
-          <button class="btn" style="padding:11px 6px;" onclick="drawCard('truth')">💬 真心话</button>
-          <button class="btn btn-primary" style="padding:11px 6px;" onclick="drawCard('dare')">🔥 大冒险</button>
-          <button class="btn" style="padding:11px 6px;" onclick="drawCard('any')">🎲 盲抽</button>
-          <button class="btn" style="padding:11px 6px;border-color:#a78bfa;color:#ddd6fe;" onclick="drawCard('group')">🍻 全场牌</button>
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">
+          <button class="btn" style="padding:11px 4px;" onclick="drawCard('truth')">💬 真心话</button>
+          <button class="btn btn-primary" style="padding:11px 4px;" onclick="drawCard('dare')">🔥 大冒险</button>
+          <button class="btn" style="padding:11px 4px;" onclick="drawCard('any')">🎲 盲抽</button>
+          <button class="btn" style="padding:11px 4px;border-color:#a78bfa;color:#ddd6fe;" onclick="drawCard('group')">🍻 全场牌</button>
+          <button class="btn" style="padding:11px 4px;border-color:#fbbf24;color:#fde68a;" onclick="drawCard('king')">👑 国王牌</button>
         </div>
 
         <div id="card-stage" class="card-display">
@@ -432,6 +478,75 @@
             <button class="btn" style="padding:6px 10px;font-size:12px;" onclick="swapPartner()">🤝 换个搭档</button>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- MODE 2: TICKING BAR BOMB -->
+    <section id="mode-bomb" class="bar-mode-panel hidden card" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="row" style="padding-bottom:10px;border-bottom:1px solid var(--border);">
+        <div>
+          <div style="font-size:16px;font-weight:800;">💣 夺命酒桌炸弹 · 快问快答传火线</div>
+          <div style="font-size:12px;color:var(--muted);">15~30 秒随机爆炸！按酒桌顺序秒答一个词并传给下一位，炸在谁手里谁自罚一杯</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="bcat-ice" class="btn btn-primary" onclick="setBarBombCat('ice')">🧊 破冰脑洞</button>
+          <button id="bcat-flirt" class="btn" onclick="setBarBombCat('flirt')">🥂 暧昧八卦</button>
+          <button id="bcat-spicy" class="btn" onclick="setBarBombCat('spicy')">🔥 深夜大尺度</button>
+        </div>
+      </div>
+      <div id="bar-bomb-stage" class="soft-box" style="padding:28px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;min-height:220px;justify-content:center;">
+        <div style="font-size:44px;">💣</div>
+        <div style="font-size:14px;color:var(--muted);">选好上方词库难度，点击点燃引线开始传炸弹！</div>
+        <button class="btn btn-primary" style="padding:11px 28px;font-size:14px;" onclick="startBarBomb()">🔥 点燃引线开局</button>
+      </div>
+    </section>
+
+    <!-- MODE 3: SHOT ROULETTE & 7-8-9 BAR DICE -->
+    <section id="mode-roulette" class="bar-mode-panel hidden main-grid">
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="row" style="padding-bottom:10px;border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-size:16px;font-weight:800;">🍸 恶魔特调轮盘（盲选深水炸弹）</div>
+            <div style="font-size:12px;color:var(--muted);">9 杯特调里藏着恶魔深水炸弹，轮流点选一杯试胆量！</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn" style="font-size:12px;padding:6px 10px;" onclick="initShotTray(1)">重置(1雷)</button>
+            <button class="btn btn-primary" style="font-size:12px;padding:6px 10px;" onclick="initShotTray(2)">刺激(2雷)</button>
+          </div>
+        </div>
+        <div id="shot-status" style="font-size:13px;font-weight:700;color:var(--primary);">轮到执行人选一杯特调…</div>
+        <div id="shot-grid" class="shot-grid"></div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="row" style="padding-bottom:10px;border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-size:16px;font-weight:800;">🎲 酒桌双骰令（7·8·9 & 暧昧动作骰）</div>
+            <div style="font-size:12px;color:var(--muted);">经典 7加酒 · 8喝半 · 9全干 · 豹子任指，或切换暧昧互动酒令</div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button id="bdice-m-789" class="btn btn-primary" style="font-size:12px;padding:6px 10px;" onclick="setBarDiceMode('789')">7·8·9 喝酒骰</button>
+            <button id="bdice-m-flirt" class="btn" style="font-size:12px;padding:6px 10px;" onclick="setBarDiceMode('flirt')">💋 暧昧酒令骰</button>
+          </div>
+        </div>
+        <div id="bar-dice-stage" class="soft-box" style="padding:20px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;min-height:220px;justify-content:center;"></div>
+      </div>
+    </section>
+
+    <!-- MODE 4: NEVER HAVE I EVER & 3-2-1 POINTING -->
+    <section id="mode-pointing" class="bar-mode-panel hidden card" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="row" style="padding-bottom:10px;border-bottom:1px solid var(--border);">
+        <div>
+          <div style="font-size:16px;font-weight:800;">🤫 我从来没有 & 3-2-1 全桌指认</div>
+          <div style="font-size:12px;color:var(--muted);">题目尺度自动跟随顶部 Lv.1~Lv.4 氛围阶段！中枪的人直接点名字记杯</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="drawPointingCard('nhie')">🍺 抽「我从来没有」</button>
+          <button class="btn" style="border-color:#a78bfa;color:#ddd6fe;" onclick="drawPointingCard('point')">👆 抽「3-2-1 全桌指认」</button>
+        </div>
+      </div>
+      <div id="pointing-stage" class="soft-box" style="padding:22px 16px;min-height:190px;display:flex;flex-direction:column;justify-content:center;gap:14px;">
+        <div style="text-align:center;color:var(--muted);font-size:14px;">点击右上角抽一张「🍺 我从来没有」或「👆 3-2-1 全桌指认」，瞬间引爆全场八卦！</div>
       </div>
     </section>
   </div>
@@ -557,7 +672,24 @@
       { stage: 3, text: '💞 暧昧二选一：全场轮流回答“更吃温柔直球还是欲擒故纵？”，少数派互相碰杯，并各自夸对方一句！' },
       { stage: 3, text: '🔥 眼神传染：由当前执行人挑选一个眼神信号，接下来 2 轮里只能用眼神和微笑对某个心动对象放电，被发现的人喝半杯。' },
       { stage: 4, text: '💋 从来没有（微醺版）：说一件“我从来没有在喝酒后亲过本来只是朋友的人”，有故事的自觉喝一杯！' },
-      { stage: 4, text: '🍷 国王令微醺版：当前执行人成为 1 分钟“酒桌国王”，可以指定任意两个人完成一个 10 秒的贴近对视或拥抱！' }
+      { stage: 4, text: '🍷 国王令微醺版：当前执行人成为 1 分钟“酒桌国王”，可以指定任意两个人完成一个 10 秒的贴近对视或拥抱！' },
+      { stage: 1, text: '🍻 手机电量局：所有人亮出当前手机电量百分比，电量最低的人和最高的人碰杯各喝半杯！' },
+      { stage: 2, text: '👀 眼神默契杀：全桌所有人低头，倒数 3-2-1 同时抬头看在场任意一个人！凡是两个人视线对上的，双双碰杯喝一口并互相夸一句！' },
+      { stage: 2, text: '🎶 接歌/接词酒令：由当前执行人哼一句带“爱”或“想”字的歌词，顺时针接下去，5 秒内卡壳的人自罚一杯！' },
+      { stage: 3, text: '💞 真假暧昧坦白：当前执行人说两真一假 3 件自己的恋爱/暧昧经历，全桌投票猜哪件是假的，猜错的人统统陪喝一口！' },
+      { stage: 3, text: '🥂 左右为难：当前执行人必须在左手边和右手边的人里选一个“今晚更想一起散步回家的人”，没被选中的人被安慰碰杯喝半口，被选中的人和执行人喝交杯！' },
+      { stage: 4, text: '🔥 心率测试局：由当前执行人摸一下全桌（或搭档）的手腕/心口测心跳，觉得谁最不淡定就罚谁喝一口或回答一个私密问题！' }
+    ];
+
+    const KING_CARDS = [
+      { stage: 1, text: '👑 国王盲点令：【1号】和【2号】必须用最浮夸的语气互相商业吹捧对方 15 秒，谁先笑场谁喝半杯！' },
+      { stage: 1, text: '👑 国王服务令：【1号】负责给【2号】倒满酒/水，并双手奉上说一句“今晚您的快乐由我承包”！' },
+      { stage: 2, text: '👑 国王贴近令：【1号】和【2号】临时换到相邻座位（或站到一起），肩膀贴肩膀自拍一张鬼脸或微醺合照！' },
+      { stage: 2, text: '👑 国王交杯令：【1号】和【2号】手臂交叉喝一次交杯酒，喝完必须盯着对方眼睛保持 5 秒！' },
+      { stage: 3, text: '👑 国王耳语令：【1号】凑到【2号】耳边用气声问一个平时不敢问的暧昧问题，【2号】只需点头或摇头，不许告诉别人问题是什么！' },
+      { stage: 3, text: '👑 国王十指令：【1号】和【2号】十指紧扣放在桌面上保持 20 秒，期间任选一方夸另一方身上最性感的一个细节！' },
+      { stage: 4, text: '👑 国王壁咚/贴面令：【1号】对【2号】做一次近距离壁咚或椅咚（鼻尖距离不超过 5 厘米）保持 15 秒，先躲开的人自罚一杯！' },
+      { stage: 4, text: '👑 国王吻手/耳畔令：【1号】轻轻吻一下【2号】的手背或手腕内侧（或贴在耳边吹一口气叫声宝贝），不敢做则两人各喝一杯！' }
     ];
 
     const DEFAULT_STATE = {
@@ -883,6 +1015,20 @@
         renderActiveCard();
         return;
       }
+      if (kind === 'king') {
+        const kPool = KING_CARDS.filter(k => k.stage <= lv);
+        const pick = kPool[Math.floor(Math.random() * kPool.length)] || KING_CARDS[0];
+        const indices = state.players.map((_, idx) => idx).sort(() => Math.random() - 0.5);
+        const p1 = state.players[indices[0]];
+        const p2 = state.players[indices[1] ?? ((indices[0] + 1) % state.players.length)];
+        const resolved = pick.text
+          .replace(/【1号】/g, `「${p1.avatar} ${p1.name}」`)
+          .replace(/【2号】/g, `「${p2.avatar} ${p2.name}」`);
+        activeCard = { type: 'king', stage: lv, text: resolved };
+        playChime();
+        renderActiveCard();
+        return;
+      }
       const chosenType = kind === 'any' ? (Math.random() < 0.5 ? 'truth' : 'dare') : kind;
       const customPool = state.customCards.filter(c => c.stage === lv && c.type === chosenType);
       const builtIn = (DECK[lv]?.[chosenType] || []).map(text => ({ stage: lv, type: chosenType, text }));
@@ -919,7 +1065,7 @@
       const hasTimer = !!m;
       if (hasTimer) { cardTimerTarget = parseInt(m[1], 10); cardTimerLeft = cardTimerTarget; }
 
-      const typeLabel = activeCard.type === 'truth' ? '💬 真心话' : activeCard.type === 'dare' ? '🔥 大冒险' : '🍻 全场起哄牌';
+      const typeLabel = activeCard.type === 'truth' ? '💬 真心话' : activeCard.type === 'dare' ? '🔥 大冒险' : activeCard.type === 'king' ? '👑 国王盲号牌' : '🍻 全场起哄牌';
       const usesPartner = activeCard.text.includes('{partner}');
 
       box.innerHTML = `
@@ -929,7 +1075,7 @@
               <span style="padding:3px 10px;border-radius:999px;background:var(--card-soft);border:1px solid var(--border);font-size:12px;font-weight:700;color:var(--primary);">${meta.name}</span>
               <span style="padding:3px 10px;border-radius:999px;border:1px solid var(--border);font-size:12px;font-weight:700;">${typeLabel}</span>
             </div>
-            ${activeCard.type !== 'group' ? `<span style="font-size:12px;color:var(--muted);">执行：${escHtml(actor.avatar)} <b>${escHtml(actor.name)}</b></span>` : `<span style="font-size:12px;color:var(--muted);">发起：${escHtml(actor.avatar)} ${escHtml(actor.name)}</span>`}
+            ${activeCard.type !== 'group' && activeCard.type !== 'king' ? `<span style="font-size:12px;color:var(--muted);">执行：${escHtml(actor.avatar)} <b>${escHtml(actor.name)}</b></span>` : `<span style="font-size:12px;color:var(--muted);">发起国王：${escHtml(actor.avatar)} ${escHtml(actor.name)}</span>`}
           </div>
 
           ${usesPartner ? `<div style="font-size:12px;color:#c4b5fd;">🤝 互动搭档：${escHtml(partner.avatar)} <b>${escHtml(partner.name)}</b></div>` : ''}
@@ -1027,12 +1173,12 @@
     function closeModal() { document.getElementById('modal-backdrop').classList.add('hidden'); }
 
     function openHelpModal() {
-      openModal('📖 微醺局 · 怎么玩最上头', `
+      openModal('📖 微醺局 · 4大酒桌玩法全攻略', `
         <div style="font-size:13px;line-height:1.65;display:flex;flex-direction:column;gap:8px;">
-          <div><b>1. 自由人数：</b>点右上角「👥 玩家设置」可一键切换 <b>双人约会 (2人)</b>、<b>4人暧昧局</b> 或自定义 2~8 位玩家。</div>
-          <div><b>2. 转酒瓶点人：</b>点击酒桌中央的酒瓶旋转，瓶口指「执行人」、瓶尾指「搭档对象」（题目里的 <code>{partner}</code> 会自动填入搭档名字）。</div>
-          <div><b>3. 破冰到暧昧：</b>从 <b>Lv.1 礼貌破冰</b> 开始，每完成/跳过 5 轮自动升温到 <b>Lv.2 微妙试探 → Lv.3 暧昧拉扯 → Lv.4 微醺上头</b>，也可以随时手动切换阶段。</div>
-          <div><b>4. 不敢就喝：</b>答不上真心话或不敢做大冒险？点红色「认怂喝一杯」自动记录酒杯数，不冷场也不勉强！</div>
+          <div><b>1. 🍾 转瓶真心话大冒险：</b>瓶口指执行人、瓶尾指搭档；支持真心话、大冒险、全场起哄牌和<b>👑 国王盲号牌</b>（自动盲抽在场 1号 & 2号配对互动）！</div>
+          <div><b>2. 💣 夺命酒桌炸弹：</b>15~30 秒随机隐藏引线！答完立刻点传给下一位，炸在谁手里谁一键记罚 1 杯！</div>
+          <div><b>3. 🥂 恶魔酒杯 & 7·8·9双骰：</b>9 杯特调盲排深水炸弹，外加酒吧最经典的「7加酒·8喝半·9全干·豹子任指」和「暧昧动作酒令骰」！</div>
+          <div><b>4. 🤫 从来没有 & 3-2-1指认：</b>尺度自动跟随顶部 Lv.1~Lv.4 热度阶段，自带 3-2-1 倒数发令枪与在场玩家一键点名记杯！</div>
         </div>
       `);
     }
@@ -1165,9 +1311,382 @@
       openManageCustomModal();
     }
 
+    // ================= EXTRA BAR MODES (BOMB / ROULETTE & DICE / POINTING) =================
+    let currentBarMode = 'bottle';
+    function switchBarMode(mode) {
+      currentBarMode = mode;
+      clearBarBomb();
+      document.querySelectorAll('.bar-mode-panel').forEach(el => el.classList.add('hidden'));
+      document.getElementById('mode-' + mode).classList.remove('hidden');
+      document.querySelectorAll('.bar-tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.bmode === mode));
+      if (mode === 'roulette') {
+        if (!shotCups.length) initShotTray(1);
+        else renderShotTray();
+        renderBarDiceStage();
+      }
+      playTone(500, 0.05);
+    }
+
+    // --- MODE 2: BAR BOMB ---
+    const BAR_BOMB_TOPICS = {
+      ice: [
+        '轮流说出一种酒吧/夜宵摊必点的酒或下酒菜（不许重复！）',
+        '轮流说出一个能看出来一个人“其实已经喝醉了”的表现！',
+        '轮流说出一部大家都听过的爱情电影或情歌名字！',
+        '轮流说出一个请假不想上班的离谱借口！',
+        '轮流用一个词夸赞你右手边那位朋友的优点！',
+        '轮流说出一种容易让人第一眼产生好感的穿搭单品！'
+      ],
+      flirt: [
+        '轮流说出异性/心仪对象身上一个最容易让你心动的部位！',
+        '轮流说出暧昧期里最让人上头的一个小举动（比如摸头/秒回/顺路接送）！',
+        '轮流说出一句不重样的撩人情话或土味情话！',
+        '轮流说出第一次约会绝对适合去的浪漫或微醺地点！',
+        '轮流说出一个能瞬间拉近两个人肢体距离的小借口！',
+        '轮流说出接吻时最加分的一个小细节！'
+      ],
+      spicy: [
+        '轮流说出情侣关起门来除了睡觉以外可以一起做的羞耻小事！',
+        '轮流说出身体上最怕痒或最敏感的一个部位！',
+        '轮流说出家里除了床以外还可以亲热的刺激地点！',
+        '轮流说出一个能让人在亲热时瞬间腿软或心跳爆表的动作！',
+        '轮流说出一种你觉得很性感或很有情趣的衣服/道具！',
+        '轮流说出微醺之后最想对喜欢的人做的一件事！'
+      ]
+    };
+    let barBombCat = 'ice', barBombHolder = 0, barBombTopic = '', barBombIv = null, barBombTickIv = null;
+    function setBarBombCat(cat) {
+      barBombCat = cat;
+      ['ice', 'flirt', 'spicy'].forEach(k => {
+        document.getElementById('bcat-' + k).className = 'btn' + (k === cat ? ' btn-primary' : '');
+      });
+      playTone(520, 0.05);
+    }
+    function clearBarBomb() {
+      if (barBombIv) { clearTimeout(barBombIv); barBombIv = null; }
+      if (barBombTickIv) { clearInterval(barBombTickIv); barBombTickIv = null; }
+    }
+    function startBarBomb() {
+      clearBarBomb();
+      ensureIndices();
+      const pool = BAR_BOMB_TOPICS[barBombCat] || BAR_BOMB_TOPICS.ice;
+      barBombTopic = pool[Math.floor(Math.random() * pool.length)];
+      barBombHolder = state.actorIdx;
+      const fuseMs = (15 + Math.floor(Math.random() * 16)) * 1000;
+      const startTs = Date.now();
+      renderBarBombHolding();
+
+      barBombTickIv = setInterval(() => {
+        const ratio = (Date.now() - startTs) / fuseMs;
+        playTone(ratio > 0.72 ? 880 : 560, 0.04, 'square', 0.05);
+      }, 620);
+
+      barBombIv = setTimeout(() => {
+        clearBarBomb();
+        const victimIdx = barBombHolder;
+        const victim = state.players[victimIdx];
+        playTone(180, 0.35, 'sawtooth', 0.13);
+        document.getElementById('bar-bomb-stage').innerHTML = `
+          <div class="pop" style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+            <div style="font-size:46px;">💥🍷</div>
+            <div style="font-size:18px;font-weight:800;color:var(--danger);">轰！炸弹在 ${escHtml(victim.avatar)} ${escHtml(victim.name)} 手里爆炸了！</div>
+            <div style="font-size:13px;color:var(--muted);">愿赌服输，豪爽自罚一杯，或者抽一张当前热度的大冒险！</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
+              <button class="btn btn-primary" onclick="addDrink(${victimIdx}, 1); startBarBomb();">🍷 记 ${escHtml(victim.name)} +1杯 并开下一局</button>
+              <button class="btn" onclick="addDrink(${victimIdx}, 1); this.disabled=true; this.textContent='已记 +1杯 ✓';">仅记 +1杯</button>
+              <button class="btn" onclick="startBarBomb()">🔄 直接重开</button>
+            </div>
+          </div>
+        `;
+        appendLog(`💥 酒桌炸弹在 ${victim.avatar} ${victim.name} 手里引爆！`);
+      }, fuseMs);
+    }
+    function renderBarBombHolding() {
+      const p = state.players[barBombHolder];
+      const nextP = state.players[(barBombHolder + 1) % state.players.length];
+      document.getElementById('bar-bomb-stage').innerHTML = `
+        <div class="pop" style="display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:520px;">
+          <div class="bar-bomb-pulse" style="font-size:44px;">💣</div>
+          <div style="padding:4px 12px;border-radius:999px;background:var(--card-soft);border:1px solid var(--primary);font-size:13px;font-weight:700;color:var(--primary);">
+            🔥 当前持弹：${escHtml(p.avatar)} ${escHtml(p.name)}（快答！）
+          </div>
+          <div style="font-size:16px;font-weight:800;line-height:1.5;">${escHtml(barBombTopic)}</div>
+          <button class="btn btn-primary" style="width:100%;padding:12px;font-size:14px;" onclick="passBarBomb()">
+            👉 答完了！立刻传给 ${escHtml(nextP.avatar)} ${escHtml(nextP.name)}
+          </button>
+        </div>
+      `;
+    }
+    function passBarBomb() {
+      barBombHolder = (barBombHolder + 1) % state.players.length;
+      state.actorIdx = barBombHolder;
+      renderPlayersAndTable();
+      playTone(650, 0.05);
+      renderBarBombHolding();
+    }
+
+    // --- MODE 3A: MYSTERY SHOT TRAY ---
+    const SAFE_SHOT_TIPS = [
+      '✨ 清爽无雷！顺便给下一个人一个鼓励（或幸灾乐祸）的眼神',
+      '✨ 安全过关！你可以指定下一位必须用左手选杯子',
+      '✨ 逃过一劫！和右手边的人轻轻碰一下拳',
+      '✨ 安全特调！下一位选之前必须先夸你一句',
+      '✨ 运气超好！安全传给下一位'
+    ];
+    let shotCups = [], shotTurnIdx = 0, shotBombsTotal = 1;
+    function initShotTray(bombs = 1) {
+      ensureIndices();
+      shotBombsTotal = bombs;
+      shotTurnIdx = state.actorIdx;
+      shotCups = Array.from({ length: 9 }, (_, i) => ({ id: i, isBomb: false, opened: false, note: '' }));
+      let placed = 0;
+      while (placed < bombs) {
+        const r = Math.floor(Math.random() * 9);
+        if (!shotCups[r].isBomb) { shotCups[r].isBomb = true; placed++; }
+      }
+      renderShotTray();
+      playTone(540, 0.06);
+    }
+    function renderShotTray() {
+      if (shotTurnIdx >= state.players.length) shotTurnIdx = 0;
+      const actor = state.players[shotTurnIdx];
+      const remBombs = shotCups.filter(c => c.isBomb && !c.opened).length;
+      document.getElementById('shot-status').innerHTML = remBombs > 0
+        ? `👉 轮到 <span style="color:var(--text);">${escHtml(actor.avatar)} ${escHtml(actor.name)}</span> 盲选一杯（剩余 <b>${remBombs}</b> 杯深水炸弹未爆）`
+        : `🎉 本盘炸弹已全部排完！点击右上角「重置」再来一盘`;
+      document.getElementById('shot-grid').innerHTML = shotCups.map((c, idx) => {
+        if (!c.opened) {
+          return `<button class="shot-cup" onclick="tapShotCup(${idx})"><span style="font-size:26px;">🍸</span><span>#${idx + 1} 特调</span></button>`;
+        }
+        return c.isBomb
+          ? `<div class="shot-cup opened boom"><span style="font-size:26px;">💥</span><b>深水炸弹!</b><span>${escHtml(c.who)} 中招</span></div>`
+          : `<div class="shot-cup opened safe"><span style="font-size:26px;">✨</span><b>安全过关</b><span>${escHtml(c.who)}</span></div>`;
+      }).join('');
+    }
+    function tapShotCup(idx) {
+      const cup = shotCups[idx];
+      if (!cup || cup.opened) return;
+      const actorIdx = shotTurnIdx % state.players.length;
+      const actor = state.players[actorIdx];
+      cup.opened = true;
+      cup.who = actor.name;
+      if (cup.isBomb) {
+        addDrink(actorIdx, 1);
+        playTone(190, 0.3, 'sawtooth', 0.12);
+        appendLog(`💥 ${actor.avatar} ${actor.name} 在恶魔轮盘选中了 #${idx + 1} 深水炸弹！罚喝 1 杯`);
+        openModal('💥 踩中恶魔深水炸弹！', `
+          <div style="text-align:center;padding:8px 0;">
+            <div style="font-size:44px;">💥🍸</div>
+            <div style="font-size:17px;font-weight:800;color:var(--danger);margin-top:6px;">${escHtml(actor.avatar)} ${escHtml(actor.name)} 抽中了 #${idx + 1} 深水炸弹！</div>
+            <div style="font-size:13px;color:var(--muted);margin-top:6px;">系统已自动为你记上 <b>+1 杯 🍷</b>，干杯吧！</div>
+          </div>
+          <div style="display:flex;gap:8px;justify-content:center;">
+            <button class="btn btn-primary" onclick="closeModal(); initShotTray(${shotBombsTotal});">重新摆一盘</button>
+            <button class="btn" onclick="closeModal()">继续排完剩杯</button>
+          </div>
+        `);
+      } else {
+        playChime();
+        const tip = SAFE_SHOT_TIPS[Math.floor(Math.random() * SAFE_SHOT_TIPS.length)];
+        shotTurnIdx = (actorIdx + 1) % state.players.length;
+        state.actorIdx = shotTurnIdx;
+        renderPlayersAndTable();
+        renderShotTray();
+        document.getElementById('shot-status').innerHTML = `${tip} · 下一位：<b>${escHtml(state.players[shotTurnIdx].avatar)} ${escHtml(state.players[shotTurnIdx].name)}</b>`;
+        return;
+      }
+      shotTurnIdx = (actorIdx + 1) % state.players.length;
+      renderShotTray();
+    }
+
+    // --- MODE 3B: 7-8-9 BAR DICE & FLIRT BAR DICE ---
+    let barDiceMode = '789', publicCupLevel = 1, barDiceRolling = false;
+    let lastDice = ['⚄', '⚃'], lastDiceMsg = '点击下方掷双骰：7往公杯加酒 · 8喝半杯 · 9干掉整杯 · 豹子任指一人喝！';
+    const FLIRT_BAR_SLOTS = [
+      ['交杯喝一口', '碰杯后对视 10 秒喝一口', '喂对方喝一小口', '贴近耳边说句悄悄话再碰杯', '十指紧扣单手喝酒', '互相夸一句最性感的地方再碰杯'],
+      ['右手边的人', '左手边的人', '正对面的人', '当前转瓶搭档', '全场酒杯最少的人', '由你自己任选一位心动对象'],
+      ['全程不许笑场，笑场再加半杯', '距离不超过 10 厘米完成', '完成后轻轻拥抱 5 秒', '旁观者起哄倒数 5 秒完成']
+    ];
+    function setBarDiceMode(m) {
+      barDiceMode = m;
+      document.getElementById('bdice-m-789').className = 'btn' + (m === '789' ? ' btn-primary' : '');
+      document.getElementById('bdice-m-flirt').className = 'btn' + (m === 'flirt' ? ' btn-primary' : '');
+      renderBarDiceStage();
+      playTone(500, 0.05);
+    }
+    function renderBarDiceStage() {
+      ensureIndices();
+      const actor = state.players[state.actorIdx];
+      const box = document.getElementById('bar-dice-stage');
+      if (!box) return;
+      if (barDiceMode === '789') {
+        box.innerHTML = `
+          <div style="font-size:12px;color:var(--muted);">当前掷骰：<b style="color:var(--primary);">${escHtml(actor.avatar)} ${escHtml(actor.name)}</b> · 公共酒杯蓄酒量：<b>${publicCupLevel} 分满</b> 🥃</div>
+          <div style="display:flex;gap:14px;justify-content:center;font-size:44px;line-height:1;" id="bar-789-faces">
+            <span>${lastDice[0]}</span><span>${lastDice[1]}</span>
+          </div>
+          <div style="font-size:14px;font-weight:700;line-height:1.5;max-width:360px;" id="bar-789-msg">${lastDiceMsg}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <button class="btn btn-primary" onclick="rollBar789Dice()">🎲 掷 7·8·9 双骰</button>
+            <button class="btn" onclick="nextTurnPlayer(); renderBarDiceStage();">👉 换下一位 (${escHtml(state.players[(state.actorIdx + 1) % state.players.length].name)})</button>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div style="font-size:12px;color:var(--muted);">当前摇令：<b style="color:var(--primary);">${escHtml(actor.avatar)} ${escHtml(actor.name)}</b></div>
+          <div id="flirt-dice-res" style="display:flex;flex-direction:column;gap:8px;width:100%;">
+            <div class="soft-box" style="padding:10px;font-size:14px;font-weight:700;color:var(--primary);">🥂 动作：点击下方摇出暧昧酒令</div>
+            <div class="soft-box" style="padding:10px;font-size:14px;font-weight:700;color:#c4b5fd;">🤝 对象：等待揭晓</div>
+            <div class="soft-box" style="padding:10px;font-size:13px;color:var(--muted);">✨ 附加要求：等待揭晓</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <button class="btn btn-primary" onclick="rollFlirtBarDice()">💋 摇出暧昧酒令</button>
+            <button class="btn" onclick="addDrink(${state.actorIdx}, 1)">🍷 认怂自罚 +1杯</button>
+          </div>
+        `;
+      }
+    }
+    function rollBar789Dice() {
+      if (barDiceRolling) return;
+      barDiceRolling = true;
+      const faces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+      const d1 = 1 + Math.floor(Math.random() * 6);
+      const d2 = 1 + Math.floor(Math.random() * 6);
+      let ticks = 0;
+      const facesEl = document.getElementById('bar-789-faces');
+      const t = setInterval(() => {
+        if (facesEl) facesEl.innerHTML = `<span>${faces[Math.floor(Math.random() * 6)]}</span><span>${faces[Math.floor(Math.random() * 6)]}</span>`;
+        playTone(420 + ticks * 25, 0.03, 'square', 0.04);
+        if (++ticks >= 9) {
+          clearInterval(t);
+          barDiceRolling = false;
+          lastDice = [faces[d1 - 1], faces[d2 - 1]];
+          const sum = d1 + d2;
+          const actorIdx = state.actorIdx;
+          const actor = state.players[actorIdx];
+          if (d1 === d2) {
+            lastDiceMsg = `🔥 豹子 (${d1}+${d2})！${escHtml(actor.name)} 触发特权：任指全场一个人喝 1 杯（点上方玩家卡片 +1杯）或指定两人换座位！`;
+            playChime();
+          } else if (sum === 7) {
+            publicCupLevel++;
+            lastDiceMsg = `🥃 掷出 7 点！${escHtml(actor.name)} 往公共杯里倒酒加码（当前蓄酒 ${publicCupLevel} 分满），继续掷或传下一位！`;
+            playTone(520, 0.09);
+          } else if (sum === 8) {
+            addDrink(actorIdx, 1);
+            publicCupLevel = Math.max(1, Math.ceil(publicCupLevel / 2));
+            lastDiceMsg = `🍷 掷出 8 点！${escHtml(actor.name)} 喝掉公共杯的一半（已自动记 +1 杯）！`;
+          } else if (sum === 9) {
+            addDrink(actorIdx, 1);
+            const lvl = publicCupLevel;
+            publicCupLevel = 1;
+            lastDiceMsg = `💥 掷出 9 点大奖！${escHtml(actor.name)} 霸气干掉整杯 ${lvl} 分满的公共酒（已记 +1 杯）！`;
+          } else {
+            lastDiceMsg = `✨ ${sum} 点（安全数字）！${escHtml(actor.name)} 安全过关，已自动轮到下一位~`;
+            state.actorIdx = (actorIdx + 1) % state.players.length;
+            renderPlayersAndTable();
+            playTone(620, 0.06);
+          }
+          renderBarDiceStage();
+        }
+      }, 65);
+    }
+    function rollFlirtBarDice() {
+      if (barDiceRolling) return;
+      barDiceRolling = true;
+      const box = document.getElementById('flirt-dice-res');
+      let ticks = 0;
+      const t = setInterval(() => {
+        const a = FLIRT_BAR_SLOTS[0][Math.floor(Math.random() * FLIRT_BAR_SLOTS[0].length)];
+        const b = FLIRT_BAR_SLOTS[1][Math.floor(Math.random() * FLIRT_BAR_SLOTS[1].length)];
+        const c = FLIRT_BAR_SLOTS[2][Math.floor(Math.random() * FLIRT_BAR_SLOTS[2].length)];
+        if (box) {
+          box.innerHTML = `
+            <div class="soft-box" style="padding:10px;font-size:14px;font-weight:800;color:var(--primary);">🥂 动作：${escHtml(a)}</div>
+            <div class="soft-box" style="padding:10px;font-size:14px;font-weight:800;color:#c4b5fd;">🤝 对象：${escHtml(b)}</div>
+            <div class="soft-box" style="padding:10px;font-size:13px;font-weight:600;color:var(--text);">✨ 要求：${escHtml(c)}</div>
+          `;
+        }
+        playTone(440 + ticks * 22, 0.03, 'triangle', 0.05);
+        if (++ticks >= 10) {
+          clearInterval(t);
+          barDiceRolling = false;
+          playChime();
+        }
+      }, 70);
+    }
+
+    // --- MODE 4: NEVER HAVE I EVER & 3-2-1 POINTING ---
+    const NHIE_POOL = [
+      { stage: 1, text: '我从来没有：在酒局上假装自己很能喝（或者假装喝醉躲酒）过。' },
+      { stage: 1, text: '我从来没有：给前任或暗恋对象深夜发完消息第二天醒来恨不得撤回。' },
+      { stage: 1, text: '我从来没有：偷偷点进某个人朋友圈把照片翻到三年前过。' },
+      { stage: 2, text: '我从来没有：对本来只是普通朋友的人突然产生过一瞬间的心动。' },
+      { stage: 2, text: '我从来没有：借着微醺酒劲，故意靠近过自己有好感的人。' },
+      { stage: 2, text: '我从来没有：在今天在座的某个人刚进门时，在心里偷偷给TA的外表打过分。' },
+      { stage: 3, text: '我从来没有：在暧昧期还没确定关系时，就先和对方牵手或接过吻。' },
+      { stage: 3, text: '我从来没有：幻想过和现场某个人单独出去约会或旅行的画面。' },
+      { stage: 3, text: '我从来没有：被别人吻脖子或咬耳朵的时候瞬间浑身发软过。' },
+      { stage: 4, text: '我从来没有：在喝酒微醺的夜晚，发生过第二天想起来脸红心跳的亲密故事。' },
+      { stage: 4, text: '我从来没有：在卧室大床以外的刺激地方（比如沙发/浴室/车里/窗边）亲热过。' },
+      { stage: 4, text: '我从来没有：在今晚这场局里，产生过“散场后不想太早回家”的念头。' }
+    ];
+    const POINT_POOL = [
+      { stage: 1, text: '倒数 3-2-1，同时指向：全桌看起来最像“表面乖巧、其实很会玩”的反差王！' },
+      { stage: 1, text: '倒数 3-2-1，同时指向：喝醉之后最可能会抱着路灯或者拉着别人狂讲真心话的人！' },
+      { stage: 2, text: '倒数 3-2-1，同时指向：全桌谈起恋爱来最粘人、最会撒娇的人！' },
+      { stage: 2, text: '倒数 3-2-1，同时指向：单看眼神和说话声音，最容易招桃花的芳心纵火犯！' },
+      { stage: 3, text: '倒数 3-2-1，同时指向：全桌看起来接吻技术最好、或者最会调情的人！' },
+      { stage: 3, text: '倒数 3-2-1，同时指向：如果今晚有人脱单或擦出火花，最可能是哪一位？' },
+      { stage: 4, text: '倒数 3-2-1，同时指向：在亲密关系里看起来最强势、最喜欢掌控主导权的人！' },
+      { stage: 4, text: '倒数 3-2-1，同时指向：微醺之后眼神最勾人、最让人不敢直视超过 5 秒的人！' }
+    ];
+    function drawPointingCard(kind) {
+      const lv = state.stage;
+      const pool = (kind === 'nhie' ? NHIE_POOL : POINT_POOL).filter(x => x.stage <= lv);
+      const pick = pool[Math.floor(Math.random() * pool.length)] || (kind === 'nhie' ? NHIE_POOL[0] : POINT_POOL[0]);
+      playTone(kind === 'nhie' ? 540 : 620, 0.08, 'triangle');
+      const badge = kind === 'nhie' ? '🍺 我从来没有（做过的人自觉喝一杯！）' : '👆 3-2-1 全桌指认（得票最多者喝一杯！）';
+      const playersBtns = state.players.map((p, idx) => `
+        <button class="btn" onclick="addDrink(${idx}, 1); this.classList.add('btn-primary'); this.textContent='${escHtml(p.avatar)} ${escHtml(p.name)} 已喝+1 ✓';">
+          🍷 ${escHtml(p.avatar)} ${escHtml(p.name)} +1杯
+        </button>
+      `).join('');
+      document.getElementById('pointing-stage').innerHTML = `
+        <div class="pop" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="row">
+            <span style="padding:4px 12px;border-radius:999px;background:var(--card-soft);border:1px solid var(--border);font-size:12px;font-weight:700;color:var(--primary);">${badge}</span>
+            ${kind === 'point' ? `<button class="btn btn-primary" style="padding:5px 12px;font-size:12px;" onclick="start321Countdown(this)">⏱️ 3-2-1 倒数发令</button>` : ''}
+          </div>
+          <div style="font-size:18px;font-weight:800;line-height:1.55;">${escHtml(pick.text)}</div>
+          <div style="font-size:12px;color:var(--muted);">👇 点击下方中枪/被指最多的人直接记账 +1 杯：</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">${playersBtns}</div>
+        </div>
+      `;
+    }
+    function start321Countdown(btn) {
+      btn.disabled = true;
+      let c = 3;
+      btn.textContent = `👉 ${c} !`;
+      playTone(520, 0.1, 'square', 0.08);
+      const iv = setInterval(() => {
+        c--;
+        if (c > 0) {
+          btn.textContent = `👉 ${c} !`;
+          playTone(520 + (3 - c) * 90, 0.1, 'square', 0.08);
+        } else {
+          clearInterval(iv);
+          btn.textContent = '🔥 快指！！';
+          playClink();
+          setTimeout(() => { btn.disabled = false; btn.textContent = '⏱️ 再倒数一次'; }, 1800);
+        }
+      }, 850);
+    }
+
     // Init
     renderStageUI();
     renderPlayersAndTable();
+    initShotTray(1);
+    renderBarDiceStage();
   </script>
 </body>
 </html>

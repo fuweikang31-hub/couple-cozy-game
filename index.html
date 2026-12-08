@@ -466,6 +466,45 @@
       gap: 10px;
     }
 
+    .duel-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .duel-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .goal-mini-bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .goal-mini-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: width 0.35s ease;
+    }
+
+    @keyframes pulseBomb {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+
+    .bomb-pulse {
+      display: inline-block;
+      animation: pulseBomb 0.55s ease-in-out infinite;
+    }
+
     @media (max-width: 700px) {
       .slots-grid {
         grid-template-columns: 1fr;
@@ -589,38 +628,45 @@
       </div>
 
       <div class="players-grid">
-        <div id="p1-card" class="player-card">
-          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-            <span id="p1-avatar" style="font-size:24px;">🐱</span>
-            <div style="min-width:0;">
-              <div style="display:flex;align-items:center;gap:6px;">
-                <span id="p1-name" style="font-weight:700;font-size:14px;">小橘</span>
-                <span class="turn-tag">当前回合</span>
+        <div id="p1-card" class="player-card" style="flex-direction:column;align-items:stretch;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <span id="p1-avatar" style="font-size:24px;">🐱</span>
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span id="p1-name" style="font-weight:700;font-size:14px;">小橘</span>
+                  <span class="turn-tag">当前回合</span>
+                </div>
+                <div style="font-size:12px;color:var(--muted);">可用券 <span id="p1-coupons">0</span> 张</div>
               </div>
-              <div style="font-size:12px;color:var(--muted);">可用券 <span id="p1-coupons">0</span> 张</div>
             </div>
+            <div id="p1-score" style="font-size:18px;font-weight:800;color:var(--primary);">5 ❤️</div>
           </div>
-          <div id="p1-score" style="font-size:18px;font-weight:800;color:var(--primary);">5 ❤️</div>
+          <div class="goal-mini-bar" title="先达目标赢取终极愿望券"><div id="p1-goal-bar" class="goal-mini-fill" style="width:20%;"></div></div>
         </div>
 
-        <div id="p2-card" class="player-card">
-          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-            <span id="p2-avatar" style="font-size:24px;">🐻</span>
-            <div style="min-width:0;">
-              <div style="display:flex;align-items:center;gap:6px;">
-                <span id="p2-name" style="font-weight:700;font-size:14px;">小熊</span>
-                <span class="turn-tag">当前回合</span>
+        <div id="p2-card" class="player-card" style="flex-direction:column;align-items:stretch;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+              <span id="p2-avatar" style="font-size:24px;">🐻</span>
+              <div style="min-width:0;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span id="p2-name" style="font-weight:700;font-size:14px;">小熊</span>
+                  <span class="turn-tag">当前回合</span>
+                </div>
+                <div style="font-size:12px;color:var(--muted);">可用券 <span id="p2-coupons">0</span> 张</div>
               </div>
-              <div style="font-size:12px;color:var(--muted);">可用券 <span id="p2-coupons">0</span> 张</div>
             </div>
+            <div id="p2-score" style="font-size:18px;font-weight:800;color:var(--primary);">5 ❤️</div>
           </div>
-          <div id="p2-score" style="font-size:18px;font-weight:800;color:var(--primary);">5 ❤️</div>
+          <div class="goal-mini-bar" title="先达目标赢取终极愿望券"><div id="p2-goal-bar" class="goal-mini-fill" style="width:20%;"></div></div>
         </div>
       </div>
 
       <nav class="tabs">
         <button data-tab="board" class="tab-btn" onclick="switchTab('board')">🎲 客厅大富翁</button>
         <button data-tab="cards" class="tab-btn" onclick="switchTab('cards')">🃏 升温抽卡与剧本</button>
+        <button data-tab="duel" class="tab-btn" onclick="switchTab('duel')">⚡ 双人互动竞技</button>
         <button data-tab="sync" class="tab-btn" onclick="switchTab('sync')">💞 灵魂默契盲选</button>
         <button data-tab="wheel" class="tab-btn" onclick="switchTab('wheel')">🎯 家务与决策转盘</button>
         <button data-tab="coupons" class="tab-btn" onclick="switchTab('coupons')">🎟️ 爱意兑换券</button>
@@ -646,9 +692,13 @@
 
         <div id="board-dice-area" class="dice-box">
           <div id="dice-visual" class="dice-face">🎲</div>
-          <button id="roll-btn" class="btn btn-primary" style="padding:10px 24px;font-size:14px;"
-            onclick="rollDice()">掷骰子出发</button>
-          <div style="font-size:12px;color:var(--muted);text-align:center;">每次经过「玄关起点」领取 +2 ❤️ 回家奖励</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <button id="roll-btn" class="btn btn-primary" style="padding:10px 24px;font-size:14px;"
+              onclick="rollDice()">掷骰子出发</button>
+            <button id="double-stake-btn" class="btn" style="padding:10px 14px;font-size:12px;"
+              onclick="toggleDoubleStake()" title="开启后本回合完成奖励翻倍，但跳过倒扣 1 ❤️">⚡ 加倍赌注：关</button>
+          </div>
+          <div style="font-size:12px;color:var(--muted);text-align:center;">经过「玄关起点」+2 ❤️ · 踩到对方同一格触发 <b>💞 双倍偶遇</b></div>
         </div>
 
         <div id="board-event-card" class="hidden soft-box pop"
@@ -762,6 +812,79 @@
         </div>
         <div id="card-stage" class="soft-box" style="padding:18px;">
           <div style="text-align:center;padding:18px 0;font-size:13px;color:var(--muted);">选好热度等级，点击上方「抽真心话」或「抽大冒险」发牌 💋
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DUEL MINI-GAMES -->
+    <section id="tab-duel" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <!-- Intimacy Action x Body Dice -->
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="row" style="padding-bottom:10px;border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-size:16px;font-weight:700;">🎲 情趣动作 × 部位 · 命运双骰</div>
+            <div style="font-size:12px;color:var(--muted);">随右上角「日常 / 微醺 / 私密升温」自动切换词条尺度，摇出什么做什么！</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button id="dice-actor-btn" class="btn" onclick="switchActionDiceTurn()">执行：🐱 小橘</button>
+            <button id="action-dice-roll-btn" class="btn btn-primary" onclick="rollActionBodyDice()">🎲 摇动双骰</button>
+          </div>
+        </div>
+        <div class="slots-grid">
+          <div class="soft-box" style="padding:14px;text-align:center;">
+            <div style="font-size:12px;color:var(--muted);">💋 动作骰</div>
+            <div id="ab-dice-action" style="font-size:16px;font-weight:800;color:var(--primary);margin-top:6px;">点击右上摇动</div>
+          </div>
+          <div class="soft-box" style="padding:14px;text-align:center;">
+            <div style="font-size:12px;color:var(--muted);">✨ 身体部位骰</div>
+            <div id="ab-dice-body" style="font-size:16px;font-weight:800;color:var(--primary);margin-top:6px;">等待揭晓</div>
+          </div>
+          <div class="soft-box" style="padding:14px;text-align:center;">
+            <div style="font-size:12px;color:var(--muted);">🕯️ 附加方式 / 时长</div>
+            <div id="ab-dice-style" style="font-size:15px;font-weight:700;margin-top:6px;">随心发挥</div>
+          </div>
+        </div>
+        <div id="ab-dice-footer" class="hidden row" style="padding-top:4px;">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span id="ab-timer-text" style="font-size:12px;font-weight:700;color:var(--primary);">⏱️ 倒计时 20 秒</span>
+            <button id="ab-timer-btn" class="btn" style="padding:5px 11px;font-size:12px;" onclick="toggleAbTimer()">开始计时</button>
+          </div>
+          <button class="btn btn-primary" onclick="completeActionDice()">✅ 已完成互动 (+2 ❤️)</button>
+        </div>
+      </div>
+
+      <div class="duel-grid">
+        <!-- Ticking Love Bomb -->
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="row" style="padding-bottom:10px;border-bottom:1px solid var(--border);">
+            <div>
+              <div style="font-size:16px;font-weight:700;">💣 心跳炸弹 · 快问快答</div>
+              <div style="font-size:12px;color:var(--muted);">15~28 秒随机爆炸！答出一个立刻传给对方，炸在谁手里谁受罚</div>
+            </div>
+          </div>
+          <div id="bomb-arena" class="soft-box" style="padding:18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;min-height:190px;justify-content:center;">
+            <div style="font-size:38px;">💣</div>
+            <div style="font-size:13px;color:var(--muted);">准备好语速和心跳了吗？点击下方点燃引线！</div>
+            <button class="btn btn-primary" onclick="startCoupleBomb()">🔥 点燃心跳炸弹</button>
+          </div>
+        </div>
+
+        <!-- Staring / Don't Laugh Contest -->
+        <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="row" style="padding-bottom:10px;border-bottom:1px solid var(--border);">
+            <div>
+              <div style="font-size:16px;font-weight:700;">👀 深情对视 · 憋笑定力赛</div>
+              <div style="font-size:12px;color:var(--muted);">距离不超过 15 厘米直视对方眼睛，先笑场或先躲闪的人认输受罚！</div>
+            </div>
+          </div>
+          <div id="stare-arena" class="soft-box" style="padding:18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;min-height:190px;justify-content:center;">
+            <div style="font-size:34px;font-weight:800;color:var(--primary);" id="stare-clock">30.0s</div>
+            <div style="font-size:12px;color:var(--muted);" id="stare-tip">面对面坐近，准备好后点击开始计时</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;" id="stare-controls">
+              <button class="btn btn-primary" onclick="startStareContest(30)">⏱️ 开始 30 秒对视</button>
+              <button class="btn" onclick="startStareContest(15)">⚡ 15 秒速战</button>
+            </div>
           </div>
         </div>
       </div>
@@ -910,11 +1033,19 @@
       { id: 'c13', icon: '🍷', title: '微醺特调嘴渡券', desc: '调一杯酒或热饮，用最亲密的方式一口口喂给对方', cost: 3 },
       { id: 'c14', icon: '📸', title: '私房纪念拍立得券', desc: '拍一张只存在两人私密相册里的专属心动合照', cost: 5 },
       { id: 'c15', icon: '⏰', title: '早安贴贴唤醒券', desc: '明早用连续的亲吻和抱抱把对方温柔叫醒', cost: 4 },
-      { id: 'c16', icon: '🎭', title: '限定主题夜剧本券', desc: '提前约定一个专属角色/主题夜，全程配合入戏', cost: 9 }
+      { id: 'c16', icon: '🎭', title: '限定主题夜剧本券', desc: '提前约定一个专属角色/主题夜，全程配合入戏', cost: 9 },
+      { id: 'c17', icon: '🧊', title: '冰火感官体验券', desc: '温水与冰块交替轻触挑逗 5 分钟，体验极致酥麻', cost: 6 },
+      { id: 'c18', icon: '🎮', title: '陪玩不许喊累券', desc: '陪打游戏/陪逛街/陪追剧 1 小时，全程情绪价值拉满', cost: 4 },
+      { id: 'c19', icon: '🛋️', title: '客厅C位霸占券', desc: '独享沙发最佳躺位+对方负责投喂切好的水果零食', cost: 3 },
+      { id: 'c20', icon: '🕯️', title: '全身精油推拿券', desc: '关灯点香薰，享受 25 分钟从肩背到腰腿的慢节奏推拿', cost: 8 }
     ];
     const DEFAULT_STATE = {
       vibe: 'spicy',
       activeTab: 'board',
+      goalScore: 25,
+      goalClaimed: false,
+      doubleStake: false,
+      diceTurn: 0,
       players: [
         { name: '小橘', avatar: '🐱', score: 5, pos: 0 },
         { name: '小熊', avatar: '🐻', score: 5, pos: 0 }
@@ -924,7 +1055,7 @@
       heatLevel: 2,
       cardsDrawn: 0,
       customCards: [],
-      syncStats: { total: 0, matched: 0 },
+      syncStats: { total: 0, matched: 0, streak: 0 },
       customQuestions: [],
       coupons: DEFAULT_COUPONS,
       wallet: [],
@@ -1151,7 +1282,16 @@
       { vibe: 'spicy', q: '亲吻的时候，对方把手放在你身上哪个位置最让你有感觉？', opts: ['紧紧托住后脑勺/捧着脸', '用力扣住腰窝把你往怀里按', '顺着脊背慢慢往下滑到臀部', '十指紧扣把你双手举起来按住'] },
       { vibe: 'spicy', q: '如果周末早上不用上班，醒来后最想要的“早安仪式”是？', opts: ['迷迷糊糊被吻醒然后顺势来一场早安贴贴', '光着身子在被窝里多抱半小时再起', '一边帮对方擦背一边一起洗个晨间澡', '谁先醒谁先用亲亲把另一个叫醒'] },
       { vibe: 'spicy', q: '如果要尝试一次简单的“居家小角色扮演”，你最感兴趣的是？', opts: ['刚下班回家的霸道总裁 vs 等投喂的猫', '专属按摩师 vs 戴眼罩的客人', '假装初次约会刚把人带回家的新鲜感', '严格听话的骑士 vs 提出各种要求的主人'] },
-      { vibe: 'spicy', q: '亲密结束后，两个人最舒服的“余韵时刻”是？', opts: ['不急着擦洗，喘着气紧紧抱在一起聊天', '相互亲亲额头和肩膀然后相拥入睡', '一起去浴室温存地帮对方冲洗干净', '嘴里还互相打趣刚才谁先认输求饶'] }
+      { vibe: 'spicy', q: '亲密结束后，两个人最舒服的“余韵时刻”是？', opts: ['不急着擦洗，喘着气紧紧抱在一起聊天', '相互亲亲额头和肩膀然后相拥入睡', '一起去浴室温存地帮对方冲洗干净', '嘴里还互相打趣刚才谁先认输求饶'] },
+      { vibe: 'daily', q: '如果中了一张“周末家务全免卡”，你们最可能怎么庆祝？', opts: ['点一桌平时舍不得点的豪华外卖', '两个人瘫在床上或沙发上看剧到天黑', '出门逛街吃大餐根本不沾厨房', '把省下来的时间用来睡个昏天黑地'] },
+      { vibe: 'daily', q: '家里做饭时，最常出现的双人分工画面是？', opts: ['一人掌勺大厨，一人在旁边打下手偷吃', '一人做饭，另一人自觉承包饭后洗碗', '两个人挤在厨房手忙脚乱研究菜谱', '干脆放弃挣扎一起点外卖'] },
+      { vibe: 'daily', q: '如果给咱们的小窝加一条“搞笑家规”，哪条最容易全票通过？', opts: ['谁先发脾气谁负责今晚洗碗', '每天出门和回家必须亲一下才能走', '不准在床上吃会掉渣的零食', '谁抢被子被抓到第二天负责买咖啡'] },
+      { vibe: 'night', q: '下雨的深夜听着窗外雨声，你们在家里最享受的时刻是？', opts: ['关掉大灯窝在同一条毯子里看老电影', '煮一锅热腾腾的夜宵边吃边小酌', '抱在一起什么都不干听雨声发呆', '趁着雨夜微凉早早钻进被窝贴紧取暖'] },
+      { vibe: 'night', q: '对方用哪种眼神看你的时候，你会瞬间心软或招架不住？', opts: ['委屈巴巴像小动物一样盯着你', '洗完澡迷迷糊糊半睁着眼看你', '带着坏笑一步步逼近盯着你嘴唇', '认真听你说话时满眼温柔的样子'] },
+      { vibe: 'night', q: '如果今晚停电一小时没有Wi-Fi，你们在黑暗里最可能干嘛？', opts: ['点上蜡烛或开手机闪光灯聊真心话', '在黑暗里摸索着抱在一起亲亲', '比赛讲鬼故事然后吓得缩成一团', '去窗边看夜景顺便喝一杯'] },
+      { vibe: 'spicy', q: '如果今晚尝试“感官剥夺”玩法，你觉得哪一招最让人心跳爆表？', opts: ['戴上眼罩完全不知道对方下一秒亲哪里', '双手被丝带轻轻束缚只能被动承受', '戴上降噪耳机只靠皮肤感受对方的呼吸', '全黑房间里不能说话全靠肢体摸索'] },
+      { vibe: 'spicy', q: '在家里突然来感觉的时候，哪种开场方式最让你欲罢不能？', opts: ['做饭/刷牙时从背后突然贴上来吻脖子', '在沙发上看剧时手不知不觉伸进衣摆', '刚进家门还没换鞋就被按在玄关深吻', '眼神对视三秒不说话直接抱进卧室'] },
+      { vibe: 'spicy', q: '亲密互动中，哪种语言刺激最能让你瞬间脸红升温？', opts: ['贴着耳朵低声问“喜不喜欢这样”', '直白夸赞你的身材或某个部位很迷人', '带着命令口吻让你看着TA的眼睛不许躲', '平时斯文的人突然说出带点羞耻的情话'] }
     ];
     const WHEEL_PRESETS = {
       spicy: ['法式热吻 20 秒', '轻吻耳后与锁骨', '蒙眼被亲任意部位', '脱掉一件指定衣物', '贴身揉腰背 45 秒', '耳边说羞耻情话', '今晚由对方主导', '跨坐对视 20 秒'],
@@ -1175,6 +1315,7 @@
       if (tab === 'wheel') drawWheel();
       if (tab === 'coupons') renderCoupons();
       if (tab === 'cards') renderCardsUI();
+      if (tab === 'duel') renderDuelUI();
     }
     function setVibe(vibe) {
       state.vibe = vibe;
@@ -1191,6 +1332,7 @@
       document.getElementById('vibe-spicy').classList.toggle('active', state.vibe === 'spicy');
     }
     function renderScoreboard() {
+      const goal = state.goalScore || 25;
       [0, 1].forEach(i => {
         const p = state.players[i];
         const idx = i + 1;
@@ -1199,6 +1341,8 @@
         document.getElementById(`p${idx}-score`).textContent = `${p.score} ❤️`;
         document.getElementById(`p${idx}-coupons`).textContent = state.wallet.filter(w => w.owner === i && !w.used).length;
         document.getElementById(`p${idx}-card`).classList.toggle('active-turn', state.boardTurn === i);
+        const bar = document.getElementById(`p${idx}-goal-bar`);
+        if (bar) bar.style.width = `${Math.min(100, Math.round((p.score / goal) * 100))}%`;
       });
     }
     function addScore(playerIdx, delta) {
@@ -1206,6 +1350,52 @@
       saveState();
       renderScoreboard();
       renderCoupons();
+      if (delta > 0) checkVictory(playerIdx);
+    }
+    function checkVictory(playerIdx) {
+      const goal = state.goalScore || 25;
+      if (!state.goalClaimed && state.players[playerIdx].score >= goal) {
+        state.goalClaimed = true;
+        saveState();
+        const w = state.players[playerIdx];
+        playMatchChime();
+        setTimeout(() => {
+          openModal('🏆 达成心动目标 · 终极愿望解锁！', `
+            <div style="text-align:center;padding:8px 0;">
+              <div style="font-size:40px;">${escHtml(w.avatar)}👑</div>
+              <div style="font-size:17px;font-weight:800;margin-top:6px;">恭喜 ${escHtml(w.name)} 率先集满 ${goal} ❤️！</div>
+              <div style="font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5;">可立即领取一张「👑 终极愿望兑现券」放入卡包，让另一半今晚无条件满足一个心愿！</div>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="claimVictoryCoupon(${playerIdx})">🎁 领取终极愿望券并继续 (+15目标)</button>
+              <button class="btn" onclick="bumpGoalOnly()">仅继续下一阶段</button>
+            </div>
+          `);
+        }, 300);
+      }
+    }
+    function claimVictoryCoupon(winnerIdx) {
+      const now = new Date();
+      state.wallet.unshift({ icon: '👑', title: '终极愿望兑现券', owner: winnerIdx, used: false, date: `${now.getMonth() + 1}/${now.getDate()}` });
+      state.goalScore = (state.goalScore || 25) + 15;
+      state.goalClaimed = false;
+      saveState(); closeModal(); renderScoreboard(); renderCoupons(); playMatchChime();
+    }
+    function bumpGoalOnly() {
+      state.goalScore = (state.goalScore || 25) + 15;
+      state.goalClaimed = false;
+      saveState(); closeModal(); renderScoreboard();
+    }
+    function toggleDoubleStake() {
+      if (boardLocked) return;
+      state.doubleStake = !state.doubleStake;
+      saveState();
+      const btn = document.getElementById('double-stake-btn');
+      if (btn) {
+        btn.textContent = state.doubleStake ? '⚡ 加倍赌注：开 (x2)' : '⚡ 加倍赌注：关';
+        btn.className = 'btn' + (state.doubleStake ? ' btn-primary' : '');
+      }
+      playTone(state.doubleStake ? 620 : 440, 0.06);
     }
 
     let boardLocked = false;
@@ -1323,8 +1513,27 @@
       cardBox.classList.remove('hidden');
       clearEventTimer();
       document.getElementById('event-timer-box').classList.add('hidden');
-      loc.textContent = `📍 ${tile.icon} ${tile.name}（掷出 ${steps} 点）`;
+      const mult = state.doubleStake ? 2 : 1;
+      loc.textContent = `📍 ${tile.icon} ${tile.name}（掷出 ${steps} 点${state.doubleStake ? ' · ⚡加倍局' : ''}）`;
       actions.innerHTML = '';
+
+      if (tile.id !== 0 && p.pos === other.pos) {
+        badge.textContent = '💞 同格偶遇双倍惊喜';
+        const duoPts = (state.vibe === 'spicy' ? 3 : 2) * mult;
+        reward.textContent = `双方各 +${duoPts} ❤️`;
+        const encPrompt = state.vibe === 'spicy'
+          ? `你们在【${tile.name}】撞了个满怀！立刻抱紧对方深吻 20 秒，或贴在耳边说出此刻最想对 TA 做的私密事！`
+          : `好巧！你们在【${tile.name}】撞个正着！牵手对视 12 秒并互相夸一句今天最心动的地方。`;
+        text.textContent = encPrompt;
+        setupEventTimer(encPrompt);
+        actions.appendChild(makeBtn(`💞 甜蜜完成 (双方 +${duoPts} ❤️)`, true, () => {
+          playMatchChime();
+          addScore(otherIdx, duoPts);
+          finishBoardTurn(pIdx, duoPts, `💞 ${p.name} 与 ${other.name} 在${tile.name}同格偶遇，双方 +${duoPts} ❤️`);
+        }));
+        actions.appendChild(makeBtn('害羞跳过', false, () => finishBoardTurn(pIdx, state.doubleStake ? -1 : 0, `🙈 跳过了${tile.name}同格偶遇`)));
+        return;
+      }
 
       if (tile.type === 'start') {
         badge.textContent = '🏠 回家加成';
@@ -1386,7 +1595,7 @@
       };
       const labels = labelsByVibe[state.vibe] || labelsByVibe.daily;
       badge.textContent = labels[tile.type] || '🌷 互动';
-      const pts = state.vibe === 'spicy' ? 3 : 2;
+      const pts = (state.vibe === 'spicy' ? 3 : 2) * mult;
       reward.textContent = `完成 +${pts} ❤️`;
       text.textContent = prompt;
       setupEventTimer(prompt);
@@ -1401,7 +1610,7 @@
         setupEventTimer(nextPrompt);
         playTone(460, 0.05);
       }));
-      actions.appendChild(makeBtn('害羞跳过 (+0 ❤️)', false, () => finishBoardTurn(pIdx, 0, `🙈 ${p.name} 害羞跳过了${tile.name}挑战`)));
+      actions.appendChild(makeBtn(state.doubleStake ? '跳过 (-1 ❤️)' : '害羞跳过 (+0 ❤️)', false, () => finishBoardTurn(pIdx, state.doubleStake ? -1 : 0, `🙈 ${p.name} 害羞跳过了${tile.name}挑战`)));
     }
     let eventTimerInterval = null, eventTimerTarget = 0, eventTimerLeft = 0;
     function clearEventTimer() {
@@ -1453,6 +1662,9 @@
       if (delta !== 0) addScore(pIdx, delta);
       appendBoardLog(logMsg);
       state.boardTurn = 1 - state.boardTurn;
+      state.doubleStake = false;
+      const dsBtn = document.getElementById('double-stake-btn');
+      if (dsBtn) { dsBtn.textContent = '⚡ 加倍赌注：关'; dsBtn.className = 'btn'; }
       saveState();
       document.getElementById('board-event-card').classList.add('hidden');
       document.getElementById('board-dice-area').classList.remove('hidden');
@@ -1482,7 +1694,9 @@
       const stage = document.getElementById('sync-stage');
       const q = syncSession.currentQ;
       const p1 = state.players[0], p2 = state.players[1];
-      document.getElementById('sync-stats').textContent = `默契率 ${state.syncStats.matched}/${state.syncStats.total}`;
+      const streak = state.syncStats.streak || 0;
+      const syncTitle = !state.syncStats.total ? '🌱 初探默契' : (state.syncStats.matched / state.syncStats.total >= 0.7 && state.syncStats.matched >= 3 ? '🔥 灵肉合一' : '💞 心有灵犀');
+      document.getElementById('sync-stats').textContent = `${syncTitle} · ${state.syncStats.matched}/${state.syncStats.total}${streak >= 2 ? ` (🔥${streak}连对)` : ''}`;
       if (syncSession.phase === 'p1' || syncSession.phase === 'p2') {
         const actor = syncSession.phase === 'p1' ? p1 : p2;
         const stepLabel = syncSession.phase === 'p1' ? '第 1 步 · 请别让对方偷看屏幕' : '第 2 步 · 轮到你盲选啦';
@@ -1562,10 +1776,15 @@
         state.syncStats.total++;
         if (syncSession.p1Choice === syncSession.p2Choice) {
           state.syncStats.matched++;
-          addScore(0, 2);
-          addScore(1, 2);
+          state.syncStats.streak = (state.syncStats.streak || 0) + 1;
+          const pts = state.syncStats.streak >= 2 ? 3 : 2;
+          addScore(0, pts);
+          addScore(1, pts);
           playMatchChime();
-        } else playTone(330, 0.14, 'triangle');
+        } else {
+          state.syncStats.streak = 0;
+          playTone(330, 0.14, 'triangle');
+        }
         saveState();
         renderSyncStage();
       }
@@ -1931,6 +2150,241 @@
     function useCoupon(idx) { state.wallet[idx].used = true; saveState(); playTone(660, 0.12, 'triangle'); renderScoreboard(); renderCoupons(); }
     function deleteWalletItem(idx) { state.wallet.splice(idx, 1); saveState(); renderCoupons(); }
 
+    // ================= DUEL MINI-GAMES (DICE / BOMB / STARE) =================
+    const AB_DICE_POOLS = {
+      daily: {
+        actions: ['温柔亲亲', '揉捏按摩', '用鼻尖轻蹭', '贴贴熊抱', '十指紧扣轻吻', '吹气挠痒痒'],
+        bodies: ['额头', '脸颊', '鼻尖', '手背与指尖', '肩膀', '后颈与头发'],
+        styles: ['持续 15 秒', '持续 20 秒并微笑对视', '边做边夸对方一句', '闭上眼睛慢慢感受 15 秒']
+      },
+      night: {
+        actions: ['温柔轻吻', '用唇轻贴流连', '指尖慢动作轻抚', '贴耳吹温热气', '从背后抱紧亲吻', '鼻尖抵着磨蹭'],
+        bodies: ['嘴唇', '耳垂与耳后', '锁骨窝', '侧颈', '手腕内侧', '后腰'],
+        styles: ['持续 20 秒', '关掉大灯专注 25 秒', '对方闭眼不许躲 20 秒', '结束后再深情对视 10 秒']
+      },
+      spicy: {
+        actions: ['湿热深吻/舔吻', '用唇齿轻轻含咬', '伸进衣摆慢抚', '蒙眼亲吻挑逗', '贴紧呼吸摩挲', '种下隐蔽小印记'],
+        bodies: ['嘴唇与舌尖', '耳垂与颈侧', '锁骨与胸口上方', '后腰与脊背', '大腿内侧/膝窝', '小腹与腰侧'],
+        styles: ['持续 25 秒不许停', '对方双手背在身后 20 秒', '对方闭眼不许出声 30 秒', '极慢节奏挑逗 30 秒']
+      }
+    };
+    const BOMB_TOPICS = {
+      daily: [
+        '轮流说出对方在家里一个让你觉得很可爱的小习惯（不许重复！）',
+        '轮流说出一样你们冰箱或零食柜里常备爱吃的东西！',
+        '轮流说出对方做过的一件让你很有安全感或很暖心的小事！',
+        '轮流说出一个你们俩周末宅家可以一起消磨时间的事！',
+        '轮流用一个不重样的词夸对方的长相、穿搭或性格！'
+      ],
+      night: [
+        '轮流说出对方身上一个让你越看越喜欢的部位！',
+        '轮流说出一句不重样的土味或走心情话撩对方！',
+        '轮流说出我们在一起后让你印象深刻的一个约会或居家瞬间！',
+        '轮流说出一件今晚睡前想和对方一起完成的小仪式！'
+      ],
+      spicy: [
+        '轮流说出家里除了床以外，最适合两个人亲热的角落（具体到位置）！',
+        '轮流说出对方身上一个亲起来最软、最香或最性感的部位！',
+        '轮流说出一个能让你在亲热时瞬间心跳加速的动作或称呼！',
+        '轮流说出一件你其实很想在家里和对方尝试的私密小事或穿搭！',
+        '轮流说出亲密互动时你最喜欢对方做的具体前戏动作！'
+      ]
+    };
+    const DUEL_PENALTIES = {
+      daily: ['主动亲赢家脸颊 3 下', '帮赢家捏肩捶背 1 分钟', '去给赢家倒杯水或拿零食投喂', '用撒娇语气夸赢家 3 句好听的'],
+      night: ['深情吻赢家额头与唇角 10 秒', '抱紧赢家贴耳说一句羞耻情话', '闭眼让赢家在脸上任选位置亲一口', '让赢家枕在腿上或怀里摸头 1 分钟'],
+      spicy: ['闭上眼无条件接受赢家 20 秒深吻', '由赢家指定脱掉身上的一件外衣/饰品', '跨坐或贴在赢家怀里任由挑逗 20 秒', '让赢家在你锁骨或颈侧亲吻 15 秒不许躲']
+    };
+
+    let abRolling = false, abTimerIv = null, abTimerTarget = 20, abTimerLeft = 20;
+    let bombIv = null, bombTickIv = null, bombHolder = 0, bombTopic = '';
+    let stareIv = null, stareLeft = 30;
+
+    function renderDuelUI() {
+      const p = state.players[state.diceTurn || 0];
+      const btn = document.getElementById('dice-actor-btn');
+      if (btn) btn.textContent = `执行：${p.avatar} ${p.name}`;
+    }
+    function switchActionDiceTurn() {
+      state.diceTurn = 1 - (state.diceTurn || 0);
+      saveState();
+      renderDuelUI();
+      playTone(500, 0.05);
+    }
+    function clearAbTimer() { if (abTimerIv) { clearInterval(abTimerIv); abTimerIv = null; } }
+    function rollActionBodyDice() {
+      if (abRolling) return;
+      abRolling = true;
+      clearAbTimer();
+      const pool = AB_DICE_POOLS[state.vibe] || AB_DICE_POOLS.spicy;
+      const aEl = document.getElementById('ab-dice-action');
+      const bEl = document.getElementById('ab-dice-body');
+      const sEl = document.getElementById('ab-dice-style');
+      let ticks = 0;
+      const t = setInterval(() => {
+        aEl.textContent = pool.actions[Math.floor(Math.random() * pool.actions.length)];
+        bEl.textContent = pool.bodies[Math.floor(Math.random() * pool.bodies.length)];
+        sEl.textContent = pool.styles[Math.floor(Math.random() * pool.styles.length)];
+        playTone(430 + ticks * 22, 0.03, 'triangle', 0.05);
+        if (++ticks >= 10) {
+          clearInterval(t);
+          abRolling = false;
+          playMatchChime();
+          const m = sEl.textContent.match(/(\d+)\s*秒/);
+          abTimerTarget = m ? parseInt(m[1], 10) : 20;
+          abTimerLeft = abTimerTarget;
+          document.getElementById('ab-timer-text').textContent = `⏱️ 倒计时 ${abTimerLeft} 秒`;
+          document.getElementById('ab-timer-btn').textContent = '开始计时';
+          document.getElementById('ab-dice-footer').classList.remove('hidden');
+        }
+      }, 68);
+    }
+    function toggleAbTimer() {
+      const txt = document.getElementById('ab-timer-text');
+      const btn = document.getElementById('ab-timer-btn');
+      if (abTimerIv) { clearAbTimer(); btn.textContent = '继续'; return; }
+      if (abTimerLeft <= 0) abTimerLeft = abTimerTarget;
+      btn.textContent = '暂停';
+      abTimerIv = setInterval(() => {
+        abTimerLeft--;
+        if (abTimerLeft <= 0) {
+          clearAbTimer();
+          txt.textContent = '🔔 时间到！太甜啦~';
+          btn.textContent = '重来';
+          playMatchChime();
+        } else {
+          txt.textContent = `⏱️ 剩余 ${abTimerLeft} 秒`;
+          if (abTimerLeft <= 3) playTone(680, 0.04);
+        }
+      }, 1000);
+    }
+    function completeActionDice() {
+      clearAbTimer();
+      const idx = state.diceTurn || 0;
+      addScore(idx, 2);
+      state.diceTurn = 1 - idx;
+      saveState();
+      renderDuelUI();
+      playMatchChime();
+      document.getElementById('ab-dice-footer').classList.add('hidden');
+      document.getElementById('ab-dice-style').textContent = '🎉 已入账 +2 ❤️！换对方摇双骰吧~';
+    }
+
+    function clearCoupleBomb() {
+      if (bombIv) { clearTimeout(bombIv); bombIv = null; }
+      if (bombTickIv) { clearInterval(bombTickIv); bombTickIv = null; }
+    }
+    function startCoupleBomb() {
+      clearCoupleBomb();
+      const topics = BOMB_TOPICS[state.vibe] || BOMB_TOPICS.spicy;
+      bombTopic = topics[Math.floor(Math.random() * topics.length)];
+      bombHolder = Math.random() < 0.5 ? 0 : 1;
+      const fuseMs = (15 + Math.floor(Math.random() * 14)) * 1000;
+      const startTs = Date.now();
+      renderBombHolding();
+
+      bombTickIv = setInterval(() => {
+        const elapsed = Date.now() - startTs;
+        const ratio = elapsed / fuseMs;
+        playTone(ratio > 0.7 ? 860 : 580, 0.04, 'square', 0.05);
+      }, 650);
+
+      bombIv = setTimeout(() => {
+        clearCoupleBomb();
+        const loser = state.players[bombHolder];
+        const winnerIdx = 1 - bombHolder;
+        const winner = state.players[winnerIdx];
+        const pens = DUEL_PENALTIES[state.vibe] || DUEL_PENALTIES.spicy;
+        const pen = pens[Math.floor(Math.random() * pens.length)];
+        addScore(winnerIdx, 3);
+        playTone(190, 0.32, 'sawtooth', 0.12);
+        document.getElementById('bomb-arena').innerHTML = `
+          <div class="pop" style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+            <div style="font-size:38px;">💥</div>
+            <div style="font-size:16px;font-weight:800;color:var(--error);">炸弹在 ${escHtml(loser.avatar)} ${escHtml(loser.name)} 手里引爆！</div>
+            <div style="font-size:12px;color:var(--muted);">🏆 ${escHtml(winner.name)} 获胜入账 <b>+3 ❤️</b> · 输家专属微惩罚：</div>
+            <div style="font-size:14px;font-weight:700;color:var(--primary);padding:6px 12px;border-radius:10px;background:var(--card-soft);">${escHtml(pen)}</div>
+            <button class="btn btn-primary" style="margin-top:4px;" onclick="startCoupleBomb()">🔥 再来一局炸弹</button>
+          </div>
+        `;
+      }, fuseMs);
+    }
+    function renderBombHolding() {
+      const p = state.players[bombHolder];
+      const other = state.players[1 - bombHolder];
+      document.getElementById('bomb-arena').innerHTML = `
+        <div class="pop" style="display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;">
+          <div class="bomb-pulse" style="font-size:36px;">💣</div>
+          <div style="font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--card-soft);color:var(--primary);">当前持弹：${escHtml(p.avatar)} ${escHtml(p.name)}（快回答！）</div>
+          <div style="font-size:14px;font-weight:700;line-height:1.45;">${escHtml(bombTopic)}</div>
+          <button class="btn btn-primary" style="width:100%;padding:11px;" onclick="passCoupleBomb()">👉 我答完了！传给 ${escHtml(other.avatar)} ${escHtml(other.name)}</button>
+        </div>
+      `;
+    }
+    function passCoupleBomb() {
+      bombHolder = 1 - bombHolder;
+      playTone(640, 0.05);
+      renderBombHolding();
+    }
+
+    function startStareContest(seconds) {
+      if (stareIv) { clearInterval(stareIv); stareIv = null; }
+      stareLeft = seconds;
+      const arena = document.getElementById('stare-arena');
+      const p0 = state.players[0], p1 = state.players[1];
+      const renderClock = () => {
+        arena.innerHTML = `
+          <div style="font-size:34px;font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums;">${stareLeft.toFixed(1)}s</div>
+          <div style="font-size:13px;font-weight:600;">👀 近距离盯着对方眼睛，谁先笑或躲开就点谁！</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <button class="btn" onclick="endStareContest(0)">🤭 ${escHtml(p0.avatar)} ${escHtml(p0.name)} 先破功</button>
+            <button class="btn" onclick="endStareContest(1)">🤭 ${escHtml(p1.avatar)} ${escHtml(p1.name)} 先破功</button>
+          </div>
+        `;
+      };
+      renderClock();
+      playTone(540, 0.06);
+      stareIv = setInterval(() => {
+        stareLeft = Math.max(0, +(stareLeft - 0.1).toFixed(1));
+        if (stareLeft <= 0) {
+          clearInterval(stareIv); stareIv = null;
+          addScore(0, 2); addScore(1, 2);
+          playMatchChime();
+          arena.innerHTML = `
+            <div class="pop" style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+              <div style="font-size:34px;">💞✨</div>
+              <div style="font-size:15px;font-weight:800;">定力满分！双双坚持到底，各得 +2 ❤️！</div>
+              <div style="font-size:12px;color:var(--muted);">奖励两个人现在顺势抱一下或亲一口~</div>
+              <button class="btn btn-primary" onclick="startStareContest(${seconds})">再来一局</button>
+            </div>
+          `;
+        } else {
+          const clk = arena.querySelector('div');
+          if (clk) clk.textContent = `${stareLeft.toFixed(1)}s`;
+        }
+      }, 100);
+    }
+    function endStareContest(loserIdx) {
+      if (stareIv) { clearInterval(stareIv); stareIv = null; }
+      const winnerIdx = 1 - loserIdx;
+      const loser = state.players[loserIdx], winner = state.players[winnerIdx];
+      const pens = DUEL_PENALTIES[state.vibe] || DUEL_PENALTIES.spicy;
+      const pen = pens[Math.floor(Math.random() * pens.length)];
+      addScore(winnerIdx, 2);
+      playMatchChime();
+      document.getElementById('stare-arena').innerHTML = `
+        <div class="pop" style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+          <div style="font-size:32px;">🤭💘</div>
+          <div style="font-size:15px;font-weight:800;">${escHtml(loser.name)} 先破功啦！${escHtml(winner.name)} 获胜 +2 ❤️</div>
+          <div style="font-size:13px;font-weight:700;color:var(--primary);padding:6px 12px;border-radius:10px;background:var(--card-soft);">惩罚：${escHtml(pen)}</div>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <button class="btn btn-primary" onclick="startStareContest(30)">再战 30 秒</button>
+            <button class="btn" onclick="startStareContest(15)">15 秒速战</button>
+          </div>
+        </div>
+      `;
+    }
+
     function openModal(title, html) {
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-body').innerHTML = html;
@@ -1940,17 +2394,17 @@
     function openHelpModal() {
       openModal('📖 同居小窝大作战 · 玩法指南', `
         <div style="font-size:13px;line-height:1.65;display:flex;flex-direction:column;gap:8px;">
-          <div><b>1. 三种氛围模式：</b>右上角可随时切换「🌤️ 慵懒日常」「🌙 深夜微醺」「🔥 私密升温」，棋盘任务与默契题库会实时同步变化。</div>
-          <div><b>2. 客厅大富翁：</b>轮流掷骰子在家里 16 个角落触发互动，每完成任务赚取 ❤️，经过玄关起点自动 +2 ❤️。</div>
-          <div><b>3. 升温抽卡 & 剧本：</b>先用老虎机摇出今晚地点与状态（可点 🔒 锁定单栏），再到下方梯度抽卡，每完成 4 张自动升温！</div>
-          <div><b>4. 灵魂默契盲选：</b>一人先选并锁定遮罩后把屏幕递给另一人，选项一致双方各得 +2 ❤️。</div>
-          <div><b>5. 爱意兑换券：</b>用赚到的 ❤️ 兑换各种家务豁免券或亲密特权券，存在本地浏览器卡包中随时核销。</div>
+          <div><b>1. 三种氛围模式：</b>右上角可随时切换「🌤️ 慵懒日常」「🌙 深夜微醺」「🔥 私密升温」，棋盘、双骰与默契题库实时同步变化。</div>
+          <div><b>2. 客厅大富翁：</b>掷骰子在家里 16 个角落触发互动，踩到对方同一格触发<b>💞双倍偶遇</b>，可开<b>⚡加倍赌注</b>，先满目标 ❤️ 赢终极愿望券！</div>
+          <div><b>3. 升温抽卡 & 剧本：</b>老虎机摇出今晚地点与状态（可点 🔒 锁定），下方三档梯度抽卡每完成 4 张自动升温！</div>
+          <div><b>4. 双人互动竞技：</b>包含「🎲 动作×部位情趣双骰」「💣 心跳炸弹快问快答」「👀 深情对视憋笑赛」三种同屏 PK 玩法！</div>
+          <div><b>5. 默契盲选 & 爱意券：</b>防偷看遮罩测默契（连对奖励 +3 ❤️），赚到的 ❤️ 可在商店兑换 20 种生活与亲密特权券。</div>
         </div>
       `);
     }
     function openSettingsModal() {
       const avatars = ['🐱', '🐻', '🐶', '🐰', '🦊', '🐼', '🐥', '🐸'];
-      openModal('✏️ 修改双人昵称与头像', `
+      openModal('✏️ 修改双人昵称与目标', `
         <div style="font-size:12px;color:var(--muted);">玩家 1</div>
         <div style="display:flex;gap:8px;">
           <select id="edit-p1-av" class="input" style="width:68px;">${avatars.map(a => `<option value="${a}" ${state.players[0].avatar === a ? 'selected' : ''}>${a}</option>`).join('')}</select>
@@ -1961,6 +2415,8 @@
           <select id="edit-p2-av" class="input" style="width:68px;">${avatars.map(a => `<option value="${a}" ${state.players[1].avatar === a ? 'selected' : ''}>${a}</option>`).join('')}</select>
           <input id="edit-p2-name" class="input" maxlength="10" value="${escHtml(state.players[1].name)}" />
         </div>
+        <div style="font-size:12px;color:var(--muted);">胜利目标（❤️ 数量，达成奖励终极愿望券）</div>
+        <input id="edit-goal-score" type="number" class="input" min="10" max="100" value="${state.goalScore || 25}" />
         <div class="row" style="padding-top:6px;">
           <button style="border:none;background:none;color:var(--error);font-size:12px;cursor:pointer;" onclick="resetAllGame()">重置积分与棋盘</button>
           <button class="btn btn-primary" onclick="savePlayerSettings()">保存</button>
@@ -1972,7 +2428,8 @@
       state.players[0].avatar = document.getElementById('edit-p1-av').value;
       state.players[1].name = document.getElementById('edit-p2-name').value.trim() || '小熊';
       state.players[1].avatar = document.getElementById('edit-p2-av').value;
-      saveState(); closeModal(); renderBoard(); renderCardsUI(); renderSyncStage(); renderCoupons();
+      state.goalScore = Math.max(10, parseInt(document.getElementById('edit-goal-score').value, 10) || 25);
+      saveState(); closeModal(); renderBoard(); renderCardsUI(); renderDuelUI(); renderSyncStage(); renderCoupons();
     }
     function resetAllGame() {
       clearEventTimer(); clearCardTimer();
@@ -2034,6 +2491,7 @@
     updateVibeUI();
     renderBoard();
     renderCardsUI();
+    renderDuelUI();
     nextSyncQuestion();
     drawWheel();
     renderWheelList();
