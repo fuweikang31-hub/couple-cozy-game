@@ -667,7 +667,7 @@
         <button data-tab="board" class="tab-btn" onclick="switchTab('board')">🎲 客厅大富翁</button>
         <button data-tab="cards" class="tab-btn" onclick="switchTab('cards')">🃏 升温抽卡与剧本</button>
         <button data-tab="duel" class="tab-btn" onclick="switchTab('duel')">⚡ 双人互动竞技</button>
-        <button data-tab="sync" class="tab-btn" onclick="switchTab('sync')">💞 灵魂默契盲选</button>
+        <button data-tab="sync" class="tab-btn" onclick="switchTab('sync')">💞 默契与猜心波长</button>
         <button data-tab="wheel" class="tab-btn" onclick="switchTab('wheel')">🎯 家务与决策转盘</button>
         <button data-tab="coupons" class="tab-btn" onclick="switchTab('coupons')">🎟️ 爱意兑换券</button>
       </nav>
@@ -890,20 +890,25 @@
       </div>
     </section>
 
-    <!-- SYNC -->
+    <!-- SYNC & WAVELENGTH -->
     <section id="tab-sync" class="tab-panel hidden card" style="display:flex;flex-direction:column;gap:14px;">
       <div class="row" style="padding-bottom:10px;border-bottom:1px solid var(--border);">
-        <div>
-          <div style="font-size:16px;font-weight:700;">💞 灵魂默契盲选</div>
-          <div style="font-size:12px;color:var(--muted);">一方秘密选择后把屏幕递给另一方，默契一致双方各 +2 ❤️！</div>
+        <div class="pill-switch">
+          <button id="sync-sub-mc" class="active" onclick="switchSyncSubMode('mc')">💞 灵魂默契盲选</button>
+          <button id="sync-sub-wave" onclick="switchSyncSubMode('wave')">🎯 灵魂波长 · 1~10 猜心</button>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div id="sync-mc-actions" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <span id="sync-stats" style="font-size:12px;color:var(--muted);">默契率 0/0</span>
           <button class="btn" onclick="openCustomQuestionModal()">+ 自定义题目</button>
           <button class="btn btn-primary" onclick="nextSyncQuestion()">换一题</button>
         </div>
+        <div id="sync-wave-actions" class="hidden" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="wave-stats" style="font-size:12px;color:var(--muted);">正中靶心 0 次</span>
+          <button class="btn btn-primary" onclick="nextWavelengthRound()">换一组坐标</button>
+        </div>
       </div>
       <div id="sync-stage"></div>
+      <div id="wave-stage" class="hidden"></div>
     </section>
 
     <!-- WHEEL -->
@@ -1321,7 +1326,10 @@
       state.vibe = vibe;
       saveState();
       updateVibeUI();
-      if (state.activeTab === 'sync') nextSyncQuestion();
+      if (state.activeTab === 'sync') {
+        nextSyncQuestion();
+        if (syncSubMode === 'wave') nextWavelengthRound();
+      }
       playTone(480, 0.06);
     }
     function updateVibeUI() {
@@ -1790,6 +1798,165 @@
       }
     }
     function startP2Sync() { playTone(480, 0.06); syncSession.phase = 'p2'; renderSyncStage(); }
+
+    // ================= WAVELENGTH 1~10 MIND-READING (B) =================
+    const WAVELENGTH_DECK = {
+      daily: [
+        ['绝对社恐 (1)', '社交悍匪 (10)', '说一个场景或物品，让 TA 猜出这个刻度'],
+        ['家务狂魔 (1)', '彻底沙发土豆 (10)', '举一个生活日常例子暗示这个程度'],
+        ['超级挑食 (1)', '啥都能炫光 (10)', '说一道菜或食物习惯来暗示这个刻度'],
+        ['早睡早起 (1)', '熬夜冠军 (10)', '用一个时间点或状态暗示这个数字'],
+        ['绝对省钱理智 (1)', '一秒剁手冲动 (10)', '说一件商品或网购行为暗示这个刻度'],
+        ['极度理性冷静 (1)', '感性小哭包 (10)', '说一部电影或一种生活小事暗示它'],
+        ['出门必化妆精致 (1)', '睡衣拖鞋走天下 (10)', '说一种出门装扮暗示这个程度']
+      ],
+      night: [
+        ['纯情嘴硬高冷 (1)', '粘人撒娇小猫 (10)', '用一个日常称呼或举动暗示这个刻度'],
+        ['超级慢热矜持 (1)', '一秒心动沦陷 (10)', '说一个浪漫场景暗示这个数字'],
+        ['嘴上说情话派 (1)', '直接上手行动派 (10)', '举一个表达爱意的方式来暗示'],
+        ['睡姿乖巧老实 (1)', '满床打滚抢被子 (10)', '说一个被窝里的动作暗示它'],
+        ['务实接地气 (1)', '浪漫仪式感拉满 (10)', '说一份礼物或纪念日安排暗示它'],
+        ['生气秒哄好 (1)', '冷战超长待机 (10)', '用一个哄人方式暗示这个程度']
+      ],
+      spicy: [
+        ['纯情害羞脸红 (1)', '彻底失控上头 (10)', '说一个亲密动作或场景暗示这个刻度'],
+        ['温柔缓慢试探 (1)', '强势按住掌控 (10)', '用一个词或姿势暗示这个力度/节奏'],
+        ['开灯直视眼神 (1)', '全黑盲盒摸索 (10)', '描述一个房间氛围来暗示这个数字'],
+        ['嘴上喊不要 (1)', '主动扑进怀里 (10)', '说一句晚上常说的话来暗示它'],
+        ['蜻蜓点水轻啄 (1)', '法式深吻留印记 (10)', '说一个身体部位或亲吻方式暗示它'],
+        ['老实卧室大床 (1)', '客厅浴室随地解锁 (10)', '说一个家里角落来暗示这个大胆程度'],
+        ['克制安静无声 (1)', '耳边喘息情话不断 (10)', '用一个声音或反应暗示这个刻度']
+      ]
+    };
+    let syncSubMode = 'mc';
+    let waveState = { setter: 0, pair: null, target: 5, guess: 5, clue: '', phase: 'cover', bullseyes: 0 };
+
+    function switchSyncSubMode(m) {
+      syncSubMode = m;
+      document.getElementById('sync-sub-mc').classList.toggle('active', m === 'mc');
+      document.getElementById('sync-sub-wave').classList.toggle('active', m === 'wave');
+      document.getElementById('sync-mc-actions').classList.toggle('hidden', m !== 'mc');
+      document.getElementById('sync-wave-actions').classList.toggle('hidden', m !== 'wave');
+      document.getElementById('sync-stage').classList.toggle('hidden', m !== 'mc');
+      document.getElementById('wave-stage').classList.toggle('hidden', m !== 'wave');
+      if (m === 'wave' && !waveState.pair) nextWavelengthRound();
+      else if (m === 'wave') renderWavelength();
+      playTone(500, 0.05);
+    }
+    function nextWavelengthRound() {
+      const pool = WAVELENGTH_DECK[state.vibe] || WAVELENGTH_DECK.spicy;
+      waveState.pair = pool[Math.floor(Math.random() * pool.length)];
+      waveState.target = 1 + Math.floor(Math.random() * 10);
+      waveState.guess = 5;
+      waveState.clue = '';
+      waveState.phase = 'cover';
+      renderWavelength();
+    }
+    function renderWavelength() {
+      const box = document.getElementById('wave-stage');
+      if (!box || !waveState.pair) return;
+      document.getElementById('wave-stats').textContent = `🎯 正中靶心 ${waveState.bullseyes} 次`;
+      const setter = state.players[waveState.setter];
+      const guesser = state.players[1 - waveState.setter];
+      const [leftPole, rightPole, hintTip] = waveState.pair;
+
+      const scaleHeader = `
+        <div class="soft-box" style="padding:14px;">
+          <div class="row" style="font-size:13px;font-weight:800;">
+            <span style="color:var(--c4);">⬅️ ${escHtml(leftPole)}</span>
+            <span style="font-size:12px;color:var(--muted);">1 ━━ 5 ━━ 10</span>
+            <span style="color:var(--primary);">${escHtml(rightPole)} ➡️</span>
+          </div>
+        </div>
+      `;
+
+      if (waveState.phase === 'cover') {
+        box.innerHTML = `
+          <div class="pop" style="display:flex;flex-direction:column;gap:14px;">
+            ${scaleHeader}
+            <div class="soft-box" style="padding:26px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
+              <div style="font-size:36px;">👁️‍🗨️</div>
+              <div style="font-size:15px;font-weight:700;">本轮由 ${escHtml(setter.avatar)} ${escHtml(setter.name)} 秘密出线索，${escHtml(guesser.avatar)} ${escHtml(guesser.name)} 先别看屏幕！</div>
+              <div style="font-size:12px;color:var(--muted);">${escHtml(hintTip)}</div>
+              <button class="btn btn-primary" style="padding:10px 24px;" onclick="waveState.phase='peek'; playTone(520,0.06); renderWavelength();">我是 ${escHtml(setter.name)}，偷看目标刻度</button>
+            </div>
+          </div>
+        `;
+      } else if (waveState.phase === 'peek') {
+        const pct = ((waveState.target - 1) / 9) * 100;
+        box.innerHTML = `
+          <div class="pop" style="display:flex;flex-direction:column;gap:14px;">
+            ${scaleHeader}
+            <div class="soft-box" style="padding:18px;display:flex;flex-direction:column;gap:12px;text-align:center;">
+              <div style="font-size:12px;color:var(--muted);">🔒 仅 ${escHtml(setter.name)} 可见 · 你的秘密目标刻度是</div>
+              <div style="font-size:40px;font-weight:800;color:var(--primary);line-height:1;">${waveState.target} <span style="font-size:15px;color:var(--muted);">/ 10</span></div>
+              <div style="position:relative;height:14px;border-radius:999px;background:var(--card-soft);border:1px solid var(--border);margin:4px 8px;">
+                <div style="position:absolute;top:-5px;left:calc(${pct}% - 12px);width:24px;height:24px;border-radius:50%;background:var(--primary);border:3px solid var(--card);box-shadow:0 2px 8px rgba(0,0,0,0.25);"></div>
+              </div>
+              <input id="wave-clue-input" class="input" maxlength="26" placeholder="可选：输入提示词，或直接口头给 TA 说一个暗示…" value="${escHtml(waveState.clue)}" />
+              <button class="btn btn-primary" style="padding:10px 24px;" onclick="lockWaveClue()">🔒 藏好刻度，递给 ${escHtml(guesser.avatar)} ${escHtml(guesser.name)} 来猜</button>
+            </div>
+          </div>
+        `;
+      } else if (waveState.phase === 'guess') {
+        box.innerHTML = `
+          <div class="pop" style="display:flex;flex-direction:column;gap:14px;">
+            ${scaleHeader}
+            <div class="soft-box" style="padding:20px;display:flex;flex-direction:column;gap:14px;text-align:center;">
+              <div style="font-size:13px;font-weight:700;">🎯 ${escHtml(guesser.avatar)} ${escHtml(guesser.name)}，根据 ${escHtml(setter.name)} 给你的线索拖动滑块！</div>
+              ${waveState.clue ? `<div style="font-size:15px;font-weight:800;color:var(--primary);padding:8px 12px;border-radius:10px;background:var(--card-soft);">💡 线索：「${escHtml(waveState.clue)}」</div>` : ''}
+              <div style="font-size:38px;font-weight:800;color:var(--primary);line-height:1;" id="wave-guess-num">${waveState.guess}</div>
+              <input type="range" min="1" max="10" value="${waveState.guess}" style="width:100%;accent-color:var(--primary);cursor:pointer;"
+                oninput="waveState.guess=parseInt(this.value,10); document.getElementById('wave-guess-num').textContent=this.value; playTone(380+this.value*32,0.03);" />
+              <div class="row" style="font-size:11px;color:var(--muted);"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+              <button class="btn btn-primary" style="padding:11px 24px;" onclick="revealWavelength()">✨ 锁定猜测并揭晓！</button>
+            </div>
+          </div>
+        `;
+      } else {
+        const diff = Math.abs(waveState.target - waveState.guess);
+        const tPct = ((waveState.target - 1) / 9) * 100;
+        const gPct = ((waveState.guess - 1) / 9) * 100;
+        const msg = diff === 0 ? '🎉 灵魂共振！正中靶心！双方各 +4 ❤️！'
+          : diff === 1 ? '✨ 心有灵犀！仅差 1 格！双方各 +2 ❤️！'
+          : diff === 2 ? '😊 挺懂彼此！误差 2 格，双方各 +1 ❤️！'
+          : `🤭 误差 ${diff} 格！快聊聊刚才各自脑补了什么~`;
+        box.innerHTML = `
+          <div class="pop" style="display:flex;flex-direction:column;gap:14px;">
+            ${scaleHeader}
+            <div class="soft-box" style="padding:20px;display:flex;flex-direction:column;gap:14px;text-align:center;">
+              <div style="font-size:17px;font-weight:800;color:${diff <= 1 ? 'var(--success)' : 'var(--primary)'};">${msg}</div>
+              <div style="display:flex;justify-content:center;gap:24px;font-size:14px;">
+                <div>🎯 真实刻度：<b style="font-size:20px;color:var(--success);">${waveState.target}</b></div>
+                <div>👆 ${escHtml(guesser.name)} 猜了：<b style="font-size:20px;color:var(--primary);">${waveState.guess}</b></div>
+              </div>
+              <div style="position:relative;height:16px;border-radius:999px;background:var(--card-soft);border:1px solid var(--border);margin:8px 10px;">
+                <div title="真实目标" style="position:absolute;top:-5px;left:calc(${tPct}% - 12px);width:24px;height:24px;border-radius:50%;background:var(--success);border:3px solid var(--card);"></div>
+                <div title="猜测位置" style="position:absolute;top:-5px;left:calc(${gPct}% - 10px);width:20px;height:20px;border-radius:50%;background:var(--primary);border:2px solid var(--card);opacity:0.9;"></div>
+              </div>
+              <div style="font-size:11px;color:var(--muted);">🟢 绿点 = 真实刻度 · 🔴 红点 = 猜测位置</div>
+              <button class="btn btn-primary" style="padding:10px 24px;" onclick="waveState.setter=1-waveState.setter; nextWavelengthRound();">🔄 交换角色，下一轮 →</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+    function lockWaveClue() {
+      const el = document.getElementById('wave-clue-input');
+      waveState.clue = el ? el.value.trim() : '';
+      waveState.phase = 'guess';
+      playTone(480, 0.06);
+      renderWavelength();
+    }
+    function revealWavelength() {
+      waveState.phase = 'reveal';
+      const diff = Math.abs(waveState.target - waveState.guess);
+      if (diff === 0) { waveState.bullseyes++; addScore(0, 4); addScore(1, 4); playMatchChime(); }
+      else if (diff === 1) { addScore(0, 2); addScore(1, 2); playMatchChime(); }
+      else if (diff === 2) { addScore(0, 1); addScore(1, 1); playTone(560, 0.1, 'triangle'); }
+      else { playTone(320, 0.14, 'triangle'); }
+      renderWavelength();
+    }
 
     let currentRotation = 0, wheelSpinning = false;
     const CHART_VARS = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)'];

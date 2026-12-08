@@ -312,6 +312,50 @@
     .shot-cup.boom { border-color: var(--danger); background: rgba(251, 113, 133, 0.18); color: var(--danger); cursor: default; }
     @keyframes pulseBarBomb { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.13); } }
     .bar-bomb-pulse { display: inline-block; animation: pulseBarBomb 0.52s ease-in-out infinite; }
+
+    .poker-card {
+      width: 152px;
+      height: 212px;
+      border-radius: 16px;
+      background: linear-gradient(155deg, #fffdf9, #f3ece1);
+      color: #1f1924;
+      border: 2px solid #e7d8c3;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.45);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 14px;
+      user-select: none;
+      margin: 0 auto;
+    }
+    .poker-card.red { color: #dc2626; }
+    .poker-card.back {
+      background: repeating-linear-gradient(45deg, #2d1b3d, #2d1b3d 10px, #3b2250 10px, #3b2250 20px);
+      border-color: var(--primary);
+      color: var(--primary);
+      align-items: center;
+      justify-content: center;
+    }
+    .reflex-pad {
+      width: 100%;
+      min-height: 175px;
+      border-radius: 18px;
+      border: 2px solid var(--border);
+      background: rgba(12, 9, 16, 0.55);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
+    }
+    .reflex-pad:active { transform: scale(0.99); }
+    .reflex-pad.wait { background: rgba(245, 158, 11, 0.16); border-color: #f59e0b; }
+    .reflex-pad.go { background: #10b981; border-color: #34d399; color: #052e16; }
+    .reflex-pad.foul { background: rgba(251, 113, 133, 0.25); border-color: var(--danger); }
   </style>
 </head>
 <body class="stage-1">
@@ -372,6 +416,9 @@
       <!-- MODE TABS -->
       <nav class="bar-tabs">
         <button data-bmode="bottle" class="bar-tab-btn active" onclick="switchBarMode('bottle')">🍾 转瓶 · 真心话大冒险</button>
+        <button data-bmode="kingcup" class="bar-tab-btn" onclick="switchBarMode('kingcup')">🃏 国王杯扑克</button>
+        <button data-bmode="undercover" class="bar-tab-btn" onclick="switchBarMode('undercover')">🕵️ 微醺谁是卧底</button>
+        <button data-bmode="reflex" class="bar-tab-btn" onclick="switchBarMode('reflex')">⚡ 手速红绿灯</button>
         <button data-bmode="bomb" class="bar-tab-btn" onclick="switchBarMode('bomb')">💣 夺命酒桌炸弹</button>
         <button data-bmode="roulette" class="bar-tab-btn" onclick="switchBarMode('roulette')">🥂 恶魔酒杯 & 7·8·9双骰</button>
         <button data-bmode="pointing" class="bar-tab-btn" onclick="switchBarMode('pointing')">🤫 从来没有 & 3-2-1指认</button>
@@ -548,6 +595,74 @@
       <div id="pointing-stage" class="soft-box" style="padding:22px 16px;min-height:190px;display:flex;flex-direction:column;justify-content:center;gap:14px;">
         <div style="text-align:center;color:var(--muted);font-size:14px;">点击右上角抽一张「🍺 我从来没有」或「👆 3-2-1 全桌指认」，瞬间引爆全场八卦！</div>
       </div>
+    </section>
+
+    <!-- MODE 5 (D): KING'S CUP 52-CARD POKER -->
+    <section id="mode-kingcup" class="bar-mode-panel hidden main-grid">
+      <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+        <div class="row" style="width:100%;padding-bottom:10px;border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-size:16px;font-weight:800;">🃏 酒吧扑克 · 国王杯 King's Cup</div>
+            <div style="font-size:12px;color:var(--muted);" id="kc-deck-info">剩余 52 / 52 张 · 👑 已抽 K：0 / 4</div>
+          </div>
+          <button class="btn" style="font-size:12px;padding:6px 10px;" onclick="initKingCup()">🔄 重新洗牌</button>
+        </div>
+        <div id="kc-card-visual" onclick="drawKingCupCard()" style="cursor:pointer;" title="点击翻牌">
+          <div class="poker-card back">
+            <div style="font-size:38px;">👑</div>
+            <div style="font-size:13px;font-weight:800;margin-top:6px;">点我翻牌</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+          <button id="kc-draw-btn" class="btn btn-primary" style="padding:10px 24px;font-size:14px;" onclick="drawKingCupCard()">🃏 翻一张牌</button>
+          <button class="btn" onclick="nextTurnPlayer(); renderKingCupMeta();">👉 换下一位</button>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="row" style="padding-bottom:10px;border-bottom:1px solid var(--border);">
+          <span style="font-size:15px;font-weight:800;" id="kc-actor-title">当前抽牌人：—</span>
+          <span style="font-size:12px;color:var(--primary);font-weight:700;" id="kc-king-dots">👑 0/4</span>
+        </div>
+        <div id="kc-rule-box" class="soft-box" style="padding:18px;min-height:170px;display:flex;flex-direction:column;justify-content:center;gap:10px;">
+          <div style="font-size:14px;color:var(--muted);text-align:center;">点击左侧扑克牌开抽！每张点数对应经典酒吧酒令，抽到第 4 张 K 干掉整杯国王杯 👑</div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6;">
+          <b>速查：</b>A全场干杯 · 2指定喝 · 3自罚 · 4女生/颜值喝 · 5男生/气场喝 · 6接龙 · 7逢七过 · 8免死卡 · 9暧昧对视 · 10真心话 · J摸鼻子 · Q绑定搭档 · K国王杯加酒
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 6 (E): TIPSY UNDERCOVER -->
+    <section id="mode-undercover" class="bar-mode-panel hidden card" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="row" style="padding-bottom:10px;border-bottom:1px solid var(--border);">
+        <div>
+          <div style="font-size:16px;font-weight:800;">🕵️ 微醺谁是卧底（3~8 人一部手机传阅）</div>
+          <div style="font-size:12px;color:var(--muted);">轮流看词自动遮罩 · 描述不许说原词 · 投错全桌喝，抓对卧底喝！</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="uc-cat-ice" class="btn btn-primary" onclick="setUcCat('ice')">🧊 破冰日常</button>
+          <button id="uc-cat-flirt" class="btn" onclick="setUcCat('flirt')">🥂 暧昧拉扯</button>
+          <button id="uc-cat-spicy" class="btn" onclick="setUcCat('spicy')">🔥 深夜微醺</button>
+          <button class="btn" onclick="startUndercover()">🔄 新开一局</button>
+        </div>
+      </div>
+      <div id="uc-stage" class="soft-box" style="padding:24px 16px;min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;"></div>
+    </section>
+
+    <!-- MODE 7 (F): REFLEX RED/GREEN LIGHT -->
+    <section id="mode-reflex" class="bar-mode-panel hidden card" style="display:flex;flex-direction:column;gap:14px;">
+      <div class="row" style="padding-bottom:10px;border-bottom:1px solid var(--border);">
+        <div>
+          <div style="font-size:16px;font-weight:800;">⚡ 手速反应罚酒 · 红绿灯挑战</div>
+          <div style="font-size:12px;color:var(--muted);">等变绿瞬间秒按！抢跑直接罚喝，全桌最慢者痛饮一杯</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="rf-m-solo" class="btn btn-primary" onclick="setReflexMode('solo')">🚦 全桌测速排行</button>
+          <button id="rf-m-pk" class="btn" onclick="setReflexMode('pk')">⚔️ 双人同屏抢按 PK</button>
+        </div>
+      </div>
+      <div id="reflex-stage" style="display:flex;flex-direction:column;gap:12px;"></div>
     </section>
   </div>
 
@@ -1316,6 +1431,7 @@
     function switchBarMode(mode) {
       currentBarMode = mode;
       clearBarBomb();
+      clearReflexTimers();
       document.querySelectorAll('.bar-mode-panel').forEach(el => el.classList.add('hidden'));
       document.getElementById('mode-' + mode).classList.remove('hidden');
       document.querySelectorAll('.bar-tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.bmode === mode));
@@ -1323,6 +1439,14 @@
         if (!shotCups.length) initShotTray(1);
         else renderShotTray();
         renderBarDiceStage();
+      } else if (mode === 'kingcup') {
+        if (!kcDeck.length && kcKings === 0) initKingCup();
+        else renderKingCupMeta();
+      } else if (mode === 'undercover') {
+        if (!ucState.active) renderUndercoverIdle();
+        else renderUndercoverStage();
+      } else if (mode === 'reflex') {
+        renderReflexStage();
       }
       playTone(500, 0.05);
     }
@@ -1682,11 +1806,403 @@
       }, 850);
     }
 
+    // ================= MODE 5 (D): KING'S CUP 52-CARD POKER =================
+    const KC_RULES = {
+      'A': { title: '🍻 全场干杯！', desc: '全体起立碰杯各喝一口，没人能逃掉！' },
+      '2': { title: '👉 指定酒令', desc: '你可以任选在场 1 位朋友喝一杯（或者邀请 TA 和你喝交杯酒）！' },
+      '3': { title: '🍷 自罚一口', desc: '运气稍微差了一点，抽牌人自己先喝一口热热身~' },
+      '4': { title: '👧 女生 / 颜值担当喝', desc: '在场所有女生碰杯喝一口！（若同性局则由抽牌人指定颜值最高 2 人喝）' },
+      '5': { title: '🙋 男生 / 气场担当喝', desc: '在场所有男生碰杯喝一口！（若同性局则由抽牌人指定气场最强 2 人喝）' },
+      '6': { title: '🧊 词语接龙令', desc: '由你定一个类别（如：酒名/水果/性感部位/城市），顺时针轮流说，5秒卡壳喝一杯！' },
+      '7': { title: '7️⃣ 逢七过', desc: '从你开始报数 1、2、3… 凡是带 7 或 7 的倍数必须拍手跳过，说错喝一杯！' },
+      '8': { title: '🚽 黄金特权免死卡', desc: '恭喜！获得一张“随时免喝/离席特权卡”，接下来可以抵消一次罚酒！' },
+      '9': { title: '💞 暧昧对视令', desc: '指定在场任意一个人，面对面近距离对视 10 秒，先笑或躲开的人喝一杯！' },
+      '10': { title: '🗣️ 全桌真心话', desc: '你可以向在场任意一个人问一个真心话问题，TA 不答就必须喝一杯！' },
+      'J': { title: '👃 摸鼻子达人', desc: '接下来任意时刻你可以偷偷摸自己鼻子，大家看到必须跟着摸，最慢发现的人喝一杯！' },
+      'Q': { title: '🤝 绑定陪酒搭档', desc: '指定一人成为你的“同甘共苦搭档”！下一张 Q 出现前，你每次喝酒 TA 也得陪喝！' },
+      'K': { title: '👑 国王杯加酒！', desc: '往桌中央的公共“国王杯”倒进一点你的酒，并可以定一条全桌规矩！' }
+    };
+    let kcDeck = [], kcKings = 0;
+    function initKingCup() {
+      const suits = [['♠', false], ['♥', true], ['♣', false], ['♦', true]];
+      const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+      kcDeck = [];
+      suits.forEach(([s, isRed]) => ranks.forEach(r => kcDeck.push({ suit: s, rank: r, isRed })));
+      for (let i = kcDeck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [kcDeck[i], kcDeck[j]] = [kcDeck[j], kcDeck[i]];
+      }
+      kcKings = 0;
+      document.getElementById('kc-card-visual').innerHTML = `
+        <div class="poker-card back"><div style="font-size:38px;">👑</div><div style="font-size:13px;font-weight:800;margin-top:6px;">点我翻牌</div></div>
+      `;
+      document.getElementById('kc-rule-box').innerHTML = `<div style="font-size:14px;color:var(--muted);text-align:center;">已洗好全新 52 张牌！点击扑克开始国王杯 👑</div>`;
+      renderKingCupMeta();
+      playTone(540, 0.06);
+    }
+    function renderKingCupMeta() {
+      ensureIndices();
+      const actor = state.players[state.actorIdx];
+      document.getElementById('kc-deck-info').textContent = `剩余 ${kcDeck.length} / 52 张 · 👑 已抽 K：${kcKings} / 4`;
+      document.getElementById('kc-actor-title').textContent = `当前抽牌人：${actor.avatar} ${actor.name}`;
+      document.getElementById('kc-king-dots').textContent = '👑'.repeat(kcKings) + '▫️'.repeat(Math.max(0, 4 - kcKings)) + ` (${kcKings}/4)`;
+    }
+    function drawKingCupCard() {
+      if (!kcDeck.length) { initKingCup(); return; }
+      ensureIndices();
+      const card = kcDeck.pop();
+      const actorIdx = state.actorIdx;
+      const actor = state.players[actorIdx];
+      let isFinalKing = false;
+      if (card.rank === 'K') {
+        kcKings++;
+        if (kcKings >= 4) isFinalKing = true;
+      }
+      const rule = KC_RULES[card.rank];
+      document.getElementById('kc-card-visual').innerHTML = `
+        <div class="poker-card pop ${card.isRed ? 'red' : ''}">
+          <div style="font-size:20px;font-weight:800;line-height:1;">${card.rank}<br><span style="font-size:17px;">${card.suit}</span></div>
+          <div style="font-size:54px;text-align:center;line-height:1;">${card.suit}</div>
+          <div style="font-size:20px;font-weight:800;line-height:1;transform:rotate(180deg);">${card.rank}<br><span style="font-size:17px;">${card.suit}</span></div>
+        </div>
+      `;
+      const desc = isFinalKing
+        ? '💥 终极第 4 张 K 现身！！抽牌人成为终极国王，直接干掉桌中央整杯「国王杯」！！'
+        : rule.desc;
+      document.getElementById('kc-rule-box').innerHTML = `
+        <div class="pop" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:18px;font-weight:800;color:${isFinalKing ? 'var(--danger)' : 'var(--primary)'};">${isFinalKing ? '💥 终极国王杯爆发！' : rule.title}</div>
+          <div style="font-size:14px;line-height:1.6;">${escHtml(desc)}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:4px;">
+            <button class="btn btn-primary" style="font-size:12px;" onclick="addDrink(${actorIdx}, 1); this.textContent='已记 ${escHtml(actor.name)} +1杯 ✓';">🍷 记 ${escHtml(actor.name)} +1杯</button>
+            ${card.rank === 'A' ? `<button class="btn" style="font-size:12px;" onclick="toastEveryone()">🥂 全员记 +1杯</button>` : ''}
+            <button class="btn" style="font-size:12px;" onclick="nextTurnPlayer(); renderKingCupMeta(); drawKingCupCard();">👉 下一位直接翻牌</button>
+          </div>
+        </div>
+      `;
+      if (isFinalKing) { playTone(200, 0.3, 'sawtooth', 0.12); appendLog(`👑 ${actor.avatar} ${actor.name} 抽中第 4 张 K！干掉终极国王杯！`); }
+      else { playChime(); appendLog(`🃏 ${actor.avatar} ${actor.name} 翻出 ${card.suit}${card.rank}（${rule.title}）`); }
+      renderKingCupMeta();
+    }
+
+    // ================= MODE 6 (E): TIPSY UNDERCOVER =================
+    const UC_WORDS = {
+      ice: [
+        ['微醺', '断片'], ['精酿啤酒', '鸡尾酒'], ['烧烤', '火锅'], ['KTV', '清吧'],
+        ['社恐', '高冷'], ['熬夜', '失眠'], ['初恋', '暗恋'], ['外卖', '夜宵']
+      ],
+      flirt: [
+        ['暧昧', '暗恋'], ['前任', '白月光'], ['摸头杀', '壁咚'], ['撒娇', '卖萌'],
+        ['牵手', '十指紧扣'], ['情话', '土味情话'], ['香水', '沐浴露'], ['眼神放电', '微笑撩人']
+      ],
+      spicy: [
+        ['法式吻', '蜻蜓点水'], ['锁骨', '耳垂'], ['浴巾', '睡衣'], ['眼罩', '丝带'],
+        ['精油推拿', '肩颈按摩'], ['卧室大床', '客厅沙发'], ['咬耳朵', '吻脖子'], ['主动扑倒', '欲擒故纵']
+      ]
+    };
+    let ucCat = 'flirt';
+    let ucState = { active: false, phase: 'idle', civWord: '', spyWord: '', spyIdx: 0, revealIdx: 0, showingWord: false, alive: [] };
+    function setUcCat(c) {
+      ucCat = c;
+      ['ice', 'flirt', 'spicy'].forEach(k => document.getElementById('uc-cat-' + k).className = 'btn' + (k === c ? ' btn-primary' : ''));
+      playTone(500, 0.05);
+    }
+    function renderUndercoverIdle() {
+      const n = state.players.length;
+      const box = document.getElementById('uc-stage');
+      if (n < 3) {
+        box.innerHTML = `
+          <div style="font-size:38px;">🕵️</div>
+          <div style="font-size:15px;font-weight:700;">「谁是卧底」至少需要 3 位玩家（当前 ${n} 人）</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+            <button class="btn btn-primary" onclick="applyPresetPlayers(4); closeModal(); startUndercover();">🥂 一键切 4 人局并开玩</button>
+            <button class="btn" onclick="openPlayersModal()">👥 手动加人</button>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div style="font-size:40px;">🕵️🍷</div>
+          <div style="font-size:15px;font-weight:700;">当前桌上 ${n} 人，将隐藏 1 名卧底！</div>
+          <div style="font-size:12px;color:var(--muted);">选好上方词库难度，点击开局依次传阅看词</div>
+          <button class="btn btn-primary" style="padding:11px 28px;font-size:14px;" onclick="startUndercover()">🕵️ 开始发词开局</button>
+        `;
+      }
+    }
+    function startUndercover() {
+      if (state.players.length < 3) { renderUndercoverIdle(); return; }
+      const pool = UC_WORDS[ucCat] || UC_WORDS.flirt;
+      const pair = pool[Math.floor(Math.random() * pool.length)];
+      const flip = Math.random() < 0.5;
+      ucState = {
+        active: true,
+        phase: 'pass',
+        civWord: flip ? pair[0] : pair[1],
+        spyWord: flip ? pair[1] : pair[0],
+        spyIdx: Math.floor(Math.random() * state.players.length),
+        revealIdx: 0,
+        showingWord: false,
+        alive: state.players.map((_, i) => i)
+      };
+      playChime();
+      renderUndercoverStage();
+    }
+    function renderUndercoverStage() {
+      const box = document.getElementById('uc-stage');
+      if (ucState.phase === 'pass') {
+        const p = state.players[ucState.revealIdx];
+        const word = ucState.revealIdx === ucState.spyIdx ? ucState.spyWord : ucState.civWord;
+        if (!ucState.showingWord) {
+          box.innerHTML = `
+            <div class="pop" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
+              <div style="font-size:38px;">🔒</div>
+              <div style="font-size:16px;font-weight:800;">第 ${ucState.revealIdx + 1}/${state.players.length} 位：请把手机递给 ${escHtml(p.avatar)} ${escHtml(p.name)}</div>
+              <div style="font-size:12px;color:var(--muted);">周围人别偷看哦！</div>
+              <button class="btn btn-primary" style="padding:11px 26px;" onclick="ucState.showingWord=true; playTone(560,0.06); renderUndercoverStage();">👁️ 我是 ${escHtml(p.name)}，点我看词</button>
+            </div>
+          `;
+        } else {
+          const isLast = ucState.revealIdx >= state.players.length - 1;
+          box.innerHTML = `
+            <div class="pop" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
+              <div style="font-size:12px;color:var(--muted);">${escHtml(p.avatar)} ${escHtml(p.name)} 的秘密词语是</div>
+              <div style="font-size:32px;font-weight:800;color:var(--primary);padding:10px 26px;border-radius:14px;background:var(--card-soft);border:1px solid var(--primary);">${escHtml(word)}</div>
+              <button class="btn btn-primary" style="padding:10px 24px;" onclick="nextUcReveal()">${isLast ? '✅ 记住了！全员进入发言与投票' : '✅ 记住了，藏起来传给下一位'}</button>
+            </div>
+          `;
+        }
+      } else if (ucState.phase === 'vote') {
+        const cards = state.players.map((p, idx) => {
+          const isAlive = ucState.alive.includes(idx);
+          return `
+            <button class="btn" style="padding:10px 14px;opacity:${isAlive ? 1 : 0.4};${isAlive ? '' : 'text-decoration:line-through;'}" ${isAlive ? `onclick="voteOutUc(${idx})"` : 'disabled'}>
+              ${escHtml(p.avatar)} ${escHtml(p.name)} ${isAlive ? '· 投出局' : '(已出局)'}
+            </button>
+          `;
+        }).join('');
+        box.innerHTML = `
+          <div class="pop" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;">
+            <div style="font-size:16px;font-weight:800;">🗣️ 轮流用一句话描述你的词，然后投票淘汰卧底！</div>
+            <div style="font-size:12px;color:var(--muted);">场上剩余 ${ucState.alive.length} 人 · 点击被公投出局的玩家：</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">${cards}</div>
+            <button class="btn" style="font-size:12px;margin-top:4px;" onclick="revealAllUc()">👁️ 直接揭晓卧底与全部词语</button>
+          </div>
+        `;
+      }
+    }
+    function nextUcReveal() {
+      ucState.showingWord = false;
+      ucState.revealIdx++;
+      if (ucState.revealIdx >= state.players.length) ucState.phase = 'vote';
+      playTone(480, 0.05);
+      renderUndercoverStage();
+    }
+    function voteOutUc(idx) {
+      const p = state.players[idx];
+      ucState.alive = ucState.alive.filter(x => x !== idx);
+      if (idx === ucState.spyIdx) {
+        addDrink(idx, 1);
+        playChime();
+        appendLog(`🕵️ 抓到卧底啦！${p.avatar} ${p.name}（卧底词：${ucState.spyWord}）罚喝 1 杯`);
+        document.getElementById('uc-stage').innerHTML = `
+          <div class="pop" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;">
+            <div style="font-size:42px;">🎉🕵️</div>
+            <div style="font-size:18px;font-weight:800;color:var(--success);">平民大胜利！成功揪出卧底 ${escHtml(p.avatar)} ${escHtml(p.name)}！</div>
+            <div style="font-size:13px;">平民词：<b style="color:var(--primary);">${escHtml(ucState.civWord)}</b> · 卧底词：<b style="color:var(--danger);">${escHtml(ucState.spyWord)}</b></div>
+            <div style="font-size:12px;color:var(--muted);">已自动给卧底 ${escHtml(p.name)} 记 +1 杯 🍷</div>
+            <button class="btn btn-primary" onclick="startUndercover()">🔄 再开一局谁是卧底</button>
+          </div>
+        `;
+      } else if (ucState.alive.length <= 2) {
+        const spy = state.players[ucState.spyIdx];
+        playTone(220, 0.25, 'sawtooth', 0.1);
+        appendLog(`😈 卧底 ${spy.avatar} ${spy.name} 潜伏成功！平民全员喝酒！`);
+        document.getElementById('uc-stage').innerHTML = `
+          <div class="pop" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;">
+            <div style="font-size:42px;">😈🍷</div>
+            <div style="font-size:18px;font-weight:800;color:var(--danger);">卧底胜利！${escHtml(spy.avatar)} ${escHtml(spy.name)} 成功活到最后！</div>
+            <div style="font-size:13px;">平民词：<b>${escHtml(ucState.civWord)}</b> · 卧底词：<b style="color:var(--danger);">${escHtml(ucState.spyWord)}</b></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+              <button class="btn btn-primary" onclick="toastEveryone(); startUndercover();">🍻 全员喝一口并开新局</button>
+              <button class="btn" onclick="startUndercover()">🔄 直接新局</button>
+            </div>
+          </div>
+        `;
+      } else {
+        addDrink(idx, 1);
+        playTone(300, 0.18, 'triangle');
+        appendLog(`😅 ${p.avatar} ${p.name} 是好人被冤枉出局，自罚 1 杯！`);
+        openModal('😅 冤枉好人啦！', `
+          <div style="text-align:center;padding:8px 0;">
+            <div style="font-size:36px;">😇🍷</div>
+            <div style="font-size:15px;font-weight:700;margin-top:6px;">${escHtml(p.avatar)} ${escHtml(p.name)} 是平民！卧底还在场上！</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:4px;">已记 ${escHtml(p.name)} +1 杯，剩下 ${ucState.alive.length} 人继续下一轮描述与投票~</div>
+          </div>
+          <div style="text-align:center;"><button class="btn btn-primary" onclick="closeModal(); renderUndercoverStage();">继续抓卧底</button></div>
+        `);
+      }
+    }
+    function revealAllUc() {
+      const spy = state.players[ucState.spyIdx];
+      document.getElementById('uc-stage').innerHTML = `
+        <div class="pop" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;">
+          <div style="font-size:16px;font-weight:800;">👁️ 本局真相：卧底是 ${escHtml(spy.avatar)} ${escHtml(spy.name)}</div>
+          <div style="font-size:14px;">平民词：<b style="color:var(--primary);">${escHtml(ucState.civWord)}</b> · 卧底词：<b style="color:var(--danger);">${escHtml(ucState.spyWord)}</b></div>
+          <button class="btn btn-primary" onclick="startUndercover()">🔄 再开一局</button>
+        </div>
+      `;
+    }
+
+    // ================= MODE 7 (F): REFLEX RED/GREEN LIGHT =================
+    let rfMode = 'solo', rfPhase = 'idle', rfTimeout = null, rfGoTs = 0, rfTurnIdx = 0, rfScores = [];
+    function clearReflexTimers() { if (rfTimeout) { clearTimeout(rfTimeout); rfTimeout = null; } rfPhase = 'idle'; }
+    function setReflexMode(m) {
+      clearReflexTimers();
+      rfMode = m;
+      rfScores = [];
+      rfTurnIdx = 0;
+      document.getElementById('rf-m-solo').className = 'btn' + (m === 'solo' ? ' btn-primary' : '');
+      document.getElementById('rf-m-pk').className = 'btn' + (m === 'pk' ? ' btn-primary' : '');
+      renderReflexStage();
+      playTone(500, 0.05);
+    }
+    function renderReflexStage() {
+      ensureIndices();
+      const box = document.getElementById('reflex-stage');
+      if (!box) return;
+      if (rfMode === 'solo') {
+        const curP = state.players[rfTurnIdx % state.players.length];
+        const doneAll = rfScores.length >= state.players.length;
+        const boardHtml = rfScores.length ? `
+          <div class="soft-box" style="padding:12px;display:flex;flex-direction:column;gap:6px;">
+            <div class="row" style="font-size:12px;font-weight:700;color:var(--muted);">
+              <span>⚡ 本轮反应排行榜（从快到慢）</span>
+              <button class="btn" style="padding:2px 8px;font-size:11px;" onclick="rfScores=[];rfTurnIdx=0;renderReflexStage();">清空重测</button>
+            </div>
+            ${[...rfScores].sort((a, b) => a.ms - b.ms).map((r, rank) => {
+              const p = state.players[r.idx];
+              const isLast = doneAll && rank === rfScores.length - 1;
+              return `<div class="row" style="font-size:13px;padding:4px 6px;border-radius:8px;${isLast ? 'background:rgba(251,113,133,0.16);' : ''}">
+                <span>${rank === 0 ? '🥇' : isLast ? '🐢' : '•'} ${escHtml(p.avatar)} ${escHtml(p.name)}</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <b style="color:${r.foul ? 'var(--danger)' : 'var(--primary)'};">${r.foul ? '🚨 抢跑犯规' : r.ms + ' ms'}</b>
+                  ${isLast ? `<button class="btn btn-primary" style="padding:3px 9px;font-size:11px;" onclick="addDrink(${r.idx},1);this.disabled=true;this.textContent='已罚+1杯';">🍷 最慢罚1杯</button>` : ''}
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+        ` : '';
+        box.innerHTML = `
+          <div id="rf-pad" class="reflex-pad" onclick="handleSoloReflexTap()">
+            <div style="font-size:36px;">🚦</div>
+            <div style="font-size:16px;font-weight:800;">${doneAll ? '🎉 全员测速完成！点此开始新一轮' : `轮到 ${escHtml(curP.avatar)} ${escHtml(curP.name)} 测手速`}</div>
+            <div style="font-size:12px;color:var(--muted);">点击这里开始等待，屏幕一变亮绿立刻狂点！</div>
+          </div>
+          ${boardHtml}
+        `;
+      } else {
+        const pA = state.players[state.actorIdx], pB = state.players[state.partnerIdx];
+        box.innerHTML = `
+          <div class="row" style="font-size:12px;color:var(--muted);">
+            <span>⚔️ 面对面同屏 PK：${escHtml(pA.avatar)} ${escHtml(pA.name)} VS ${escHtml(pB.avatar)} ${escHtml(pB.name)}</span>
+            <button class="btn" style="padding:4px 10px;font-size:12px;" onclick="swapPartner(); renderReflexStage();">🤝 换对手</button>
+          </div>
+          <button id="pk-pad-a" class="reflex-pad" style="min-height:110px;" onclick="tapPkPad(0)">
+            <div style="font-size:18px;font-weight:800;">${escHtml(pA.avatar)} ${escHtml(pA.name)} 抢按区</div>
+            <div style="font-size:12px;opacity:0.8;">等中间信号变绿立刻按我！</div>
+          </button>
+          <div id="pk-signal" class="soft-box" style="padding:14px;text-align:center;font-size:15px;font-weight:800;">
+            <button class="btn btn-primary" onclick="startPkReflex()">🚦 开始双人抢按倒数</button>
+          </div>
+          <button id="pk-pad-b" class="reflex-pad" style="min-height:110px;" onclick="tapPkPad(1)">
+            <div style="font-size:18px;font-weight:800;">${escHtml(pB.avatar)} ${escHtml(pB.name)} 抢按区</div>
+            <div style="font-size:12px;opacity:0.8;">等中间信号变绿立刻按我！</div>
+          </button>
+        `;
+      }
+    }
+    function handleSoloReflexTap() {
+      const pad = document.getElementById('rf-pad');
+      if (!pad) return;
+      if (rfPhase === 'idle') {
+        if (rfScores.length >= state.players.length) { rfScores = []; rfTurnIdx = 0; }
+        rfPhase = 'wait';
+        pad.className = 'reflex-pad wait';
+        pad.innerHTML = `<div style="font-size:34px;">⏳</div><div style="font-size:16px;font-weight:800;">屏住呼吸…等屏幕变绿！</div>`;
+        playTone(420, 0.06);
+        rfTimeout = setTimeout(() => {
+          rfPhase = 'go';
+          rfGoTs = performance.now();
+          pad.className = 'reflex-pad go';
+          pad.innerHTML = `<div style="font-size:40px;">🟢</div><div style="font-size:22px;font-weight:800;">快点！！NOW！！</div>`;
+          playTone(880, 0.08, 'square', 0.08);
+        }, 1600 + Math.floor(Math.random() * 3000));
+      } else if (rfPhase === 'wait') {
+        clearReflexTimers();
+        const idx = rfTurnIdx % state.players.length;
+        rfScores.push({ idx, ms: 9999, foul: true });
+        addDrink(idx, 1);
+        rfTurnIdx++;
+        playTone(190, 0.28, 'sawtooth', 0.11);
+        renderReflexStage();
+        const p2 = document.getElementById('rf-pad');
+        if (p2) {
+          p2.className = 'reflex-pad foul';
+          p2.innerHTML = `<div style="font-size:34px;">🚨</div><div style="font-size:16px;font-weight:800;color:var(--danger);">${escHtml(state.players[idx].name)} 抢跑犯规！已自动罚 +1 杯</div><div style="font-size:12px;color:var(--muted);">点击继续下一位测速</div>`;
+        }
+      } else if (rfPhase === 'go') {
+        const ms = Math.round(performance.now() - rfGoTs);
+        clearReflexTimers();
+        const idx = rfTurnIdx % state.players.length;
+        rfScores.push({ idx, ms, foul: false });
+        rfTurnIdx++;
+        playChime();
+        renderReflexStage();
+      }
+    }
+    function startPkReflex() {
+      clearReflexTimers();
+      rfPhase = 'wait';
+      const sig = document.getElementById('pk-signal');
+      const padA = document.getElementById('pk-pad-a'), padB = document.getElementById('pk-pad-b');
+      padA.className = 'reflex-pad wait'; padB.className = 'reflex-pad wait';
+      sig.textContent = '⏳ 准备…等变绿立刻抢按！（抢跑直接判负）';
+      playTone(440, 0.06);
+      rfTimeout = setTimeout(() => {
+        rfPhase = 'go';
+        rfGoTs = performance.now();
+        padA.className = 'reflex-pad go'; padB.className = 'reflex-pad go';
+        sig.innerHTML = '<span style="color:#34d399;font-size:18px;">🟢 绿灯亮了！快抢按！！</span>';
+        playTone(900, 0.09, 'square', 0.09);
+      }, 1700 + Math.floor(Math.random() * 2800));
+    }
+    function tapPkPad(side) {
+      if (rfPhase === 'idle') return;
+      const idxA = state.actorIdx, idxB = state.partnerIdx;
+      const tapIdx = side === 0 ? idxA : idxB;
+      const otherIdx = side === 0 ? idxB : idxA;
+      const sig = document.getElementById('pk-signal');
+      if (rfPhase === 'wait') {
+        clearReflexTimers();
+        playTone(190, 0.28, 'sawtooth', 0.11);
+        document.getElementById('pk-pad-a').className = 'reflex-pad';
+        document.getElementById('pk-pad-b').className = 'reflex-pad';
+        sig.innerHTML = `🚨 <b style="color:var(--danger);">${escHtml(state.players[tapIdx].name)} 抢跑犯规！</b> <button class="btn btn-primary" style="margin-left:8px;padding:5px 12px;font-size:12px;" onclick="addDrink(${tapIdx},1);startPkReflex();">🍷 记 +1杯 并再战</button>`;
+      } else if (rfPhase === 'go') {
+        const ms = Math.round(performance.now() - rfGoTs);
+        clearReflexTimers();
+        playChime();
+        document.getElementById('pk-pad-a').className = 'reflex-pad';
+        document.getElementById('pk-pad-b').className = 'reflex-pad';
+        sig.innerHTML = `⚡ <b style="color:var(--success);">${escHtml(state.players[tapIdx].name)} 抢先获胜 (${ms}ms)！</b> ${escHtml(state.players[otherIdx].name)} 惜败 <button class="btn btn-primary" style="margin-left:8px;padding:5px 12px;font-size:12px;" onclick="addDrink(${otherIdx},1);startPkReflex();">🍷 输家 +1杯 并再战</button>`;
+      }
+    }
+
     // Init
     renderStageUI();
     renderPlayersAndTable();
     initShotTray(1);
     renderBarDiceStage();
+    initKingCup();
   </script>
 </body>
 </html>
